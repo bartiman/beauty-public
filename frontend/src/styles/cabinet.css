@@ -1759,6 +1759,15 @@
   .nz-app .an-grid > * {
     min-width: 0;
   }
+  /* Колонки уже, чтобы неделя целиком помещалась на планшете: при 140px
+     воскресенье уходит за правый край и расписание приходится прокручивать. */
+  .nz-app .cal-grid {
+    grid-template-columns: 56px repeat(7, minmax(104px, 1fr));
+    min-width: 0;
+  }
+  .nz-app .cal-grid .cell {
+    padding: 5px;
+  }
 }
 @media (max-width: 860px) {
   .nz-app .bento {
