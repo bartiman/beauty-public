@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Не забыл — кабинет мастера</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===================== Дизайн-токены (Concept 2 — «Сочный») ===================== */
+:root{
+  --bg:#FFF8F3;
+  --surface:#FFFFFF;
+  --shadow:0 8px 24px -10px rgba(255,107,107,.25);
+  --shadow-lg:0 18px 48px -16px rgba(255,107,107,.35);
+  --grad:linear-gradient(135deg,#FF6B6B 0%,#FF9F45 100%);
+  --coral:#FF6B6B;
+  --orange:#FF9F45;
+  --mint:#2DD4BF;
+  --yellow:#FFC94D;
+  --plum:#A855F7;
+  --ink:#2B2024;
+  --muted:#7A6A6F;
+  --line:#F1E3DA;
+  --ok:#14B8A6;
+  --wait:#F59E0B;
+  --err:#FB4E6D;
+  --r-tile:28px;
+  --r-btn:16px;
+  --r-sm:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;overflow-x:hidden}
+html{overflow-x:hidden}
+body{
+  font-family:"Inter",system-ui,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+h1,h2,h3,h4{font-family:"Space Grotesk",sans-serif;margin:0;line-height:1.15;letter-spacing:-.01em}
+button{font-family:inherit}
+a{color:inherit}
+img{max-width:100%}
+
+/* фоновые «блобы» */
+.blobs{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5}
+.blob.b1{width:420px;height:420px;background:#FFD3B6;top:-120px;right:-80px}
+.blob.b2{width:380px;height:380px;background:#FFC7C7;bottom:-140px;left:-100px}
+.blob.b3{width:300px;height:300px;background:#C6F6EC;top:40%;left:55%}
+
+/* ===================== Доступность ===================== */
+:focus-visible{outline:3px solid var(--plum);outline-offset:2px;border-radius:6px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;left:-999px;top:8px;z-index:100;background:#fff;padding:10px 16px;border-radius:10px;box-shadow:var(--shadow)}
+.skip:focus{left:8px}
+
+/* ===================== Кнопки ===================== */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  border:none;border-radius:var(--r-btn);padding:13px 22px;font-size:15px;font-weight:600;
+  cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
+  min-height:46px;
+}
+.btn svg{width:18px;height:18px;flex:none}
+.btn-primary{background:var(--grad);color:#fff;box-shadow:var(--shadow)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.btn-primary:active{transform:translateY(0)}
+.btn-ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn-ghost:hover{box-shadow:inset 0 0 0 1.5px var(--coral);color:var(--coral)}
+.btn-soft{background:#FFEDE4;color:#C2410C}
+.btn-soft:hover{background:#FFE0D2}
+.btn-danger{background:#FFE4E9;color:#C81E4A}
+.btn-danger:hover{background:#FFD3DC}
+.btn-sm{padding:9px 14px;font-size:14px;min-height:40px}
+
+/* ===================== Чипы / бейджи ===================== */
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;
+  padding:5px 11px;border-radius:999px;white-space:nowrap}
+.chip svg{width:13px;height:13px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;
+  padding:4px 10px;border-radius:999px}
+.badge .dot{width:7px;height:7px;border-radius:50%}
+.b-ok{background:rgba(20,184,166,.14);color:#0F766E}
+.b-wait{background:rgba(245,158,11,.16);color:#B45309}
+.b-err{background:rgba(251,78,109,.14);color:#C81E4A}
+.b-ok .dot{background:var(--ok)} .b-wait .dot{background:var(--wait)} .b-err .dot{background:var(--err)}
+
+/* ===================== Логотип ===================== */
+.logo{display:inline-flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink)}
+.logo-word{font-family:"Space Grotesk";font-weight:700;font-size:21px;letter-spacing:-.02em}
+.logo-word b{font-weight:700}
+.logo-mark{width:42px;height:42px;flex:none}
+
+/* ===================== Шапка ===================== */
+.app{position:relative;z-index:1;min-height:100vh}
+.topbar{
+  position:sticky;top:0;z-index:30;background:rgba(255,248,243,.82);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-in{max-width:1320px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:20px}
+.mainnav{display:flex;gap:6px;margin:0 auto 0 14px}
+.navlink{
+  display:inline-flex;align-items:center;gap:8px;border:none;background:transparent;cursor:pointer;
+  color:var(--muted);font-size:14.5px;font-weight:600;padding:10px 16px;border-radius:999px;
+  transition:background .18s,color .18s;min-height:44px;
+}
+.navlink svg{width:18px;height:18px}
+.navlink:hover{color:var(--ink);background:#FFEDE4}
+.navlink.active{background:var(--grad);color:#fff;box-shadow:var(--shadow)}
+.avatar{
+  width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;
+  font-family:"Space Grotesk";font-weight:700;color:#fff;font-size:15px;
+  background:linear-gradient(135deg,#A855F7,#FF6B6B);box-shadow:var(--shadow)
+}
+.who{display:flex;flex-direction:column;line-height:1.2}
+.who b{font-size:14px}.who span{font-size:12px;color:var(--muted)}
+
+/* область экранов */
+.screens{max-width:1320px;margin:0 auto;padding:28px 24px 110px}
+.screen{display:none;animation:fade .25s ease}
+.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.page-head h1{font-size:30px}
+.page-head .sub{color:var(--muted);font-size:14.5px;margin-top:4px}
+
+/* ===================== Карточки / bento ===================== */
+.card{background:var(--surface);border-radius:var(--r-tile);box-shadow:var(--shadow);padding:22px}
+.bento{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.kpi{border-radius:var(--r-tile);padding:20px;color:#fff;position:relative;overflow:hidden;min-height:128px;
+  display:flex;flex-direction:column;justify-content:space-between}
+.kpi .ic{width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.22);display:grid;place-items:center}
+.kpi .ic svg{width:22px;height:22px;color:#fff}
+.kpi .num{font-family:"Space Grotesk";font-weight:700;font-size:34px;line-height:1}
+.kpi .lab{font-size:13.5px;font-weight:500;opacity:.95}
+.kpi.k1{background:linear-gradient(140deg,#FF6B6B,#FF9F45)}
+.kpi.k2{background:linear-gradient(140deg,#2DD4BF,#14B8A6)}
+.kpi.k3{background:linear-gradient(140deg,#FB4E6D,#A855F7)}
+.kpi.k4{background:linear-gradient(140deg,#FFC94D,#FF9F45)}
+.kpi .trend{font-size:12px;font-weight:600;background:rgba(255,255,255,.2);padding:3px 9px;border-radius:999px;align-self:flex-start}
+
+/* ===================== ЭКРАН 1 — Вход ===================== */
+#scr-login{display:none}
+#scr-login.active{display:grid}
+.login-wrap{min-height:100vh;grid-template-columns:1fr 1fr}
+.login-art{
+  position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;
+  padding:48px;color:#fff;background:linear-gradient(150deg,#FF6B6B 0%,#FF9F45 60%,#FFC94D 120%)
+}
+.login-art .a-blob{position:absolute;border-radius:50%;filter:blur(40px);opacity:.5}
+.login-art .ab1{width:280px;height:280px;background:#fff;opacity:.18;top:-60px;left:-40px}
+.login-art .ab2{width:240px;height:240px;background:#A855F7;opacity:.35;bottom:30px;right:-40px}
+.login-art .deco{position:absolute;inset:0;opacity:.5}
+.art-quote{position:relative;z-index:2;font-family:"Space Grotesk";font-weight:600;font-size:34px;line-height:1.2;max-width:440px}
+.art-list{position:relative;z-index:2;display:flex;flex-direction:column;gap:14px;margin-top:auto}
+.art-list .it{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:500}
+.art-list .it span{width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.22);display:grid;place-items:center;flex:none}
+.art-list .it svg{width:18px;height:18px}
+.login-form-side{display:flex;align-items:center;justify-content:center;padding:40px 24px}
+.login-card{width:100%;max-width:400px}
+.login-card .logo{margin-bottom:26px}
+.login-card h1{font-size:28px;margin-bottom:6px}
+.login-card .lead{color:var(--muted);margin-bottom:26px;font-size:14.5px}
+
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13.5px;font-weight:600;margin-bottom:7px}
+.field .input-wrap{position:relative;display:flex;align-items:center}
+.field .input-wrap > svg{position:absolute;left:14px;width:18px;height:18px;color:var(--muted);pointer-events:none}
+.field input{
+  width:100%;border:1.5px solid var(--line);background:#fff;border-radius:var(--r-btn);
+  padding:13px 14px 13px 42px;font-size:15px;font-family:inherit;color:var(--ink);transition:border .18s,box-shadow .18s;min-height:48px
+}
+.field input::placeholder{color:#BBA9AE}
+.field input:focus{outline:none;border-color:var(--coral);box-shadow:0 0 0 4px rgba(255,107,107,.14)}
+.field .pw-toggle{position:absolute;right:8px;border:none;background:transparent;cursor:pointer;
+  padding:8px;border-radius:10px;color:var(--muted);display:grid;place-items:center}
+.field .pw-toggle:hover{background:#FFEDE4;color:var(--coral)}
+.field .pw-toggle svg{width:19px;height:19px}
+.row-between{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:6px 0 20px}
+.check{display:inline-flex;align-items:center;gap:9px;cursor:pointer;font-size:14px;user-select:none}
+.check input{position:absolute;opacity:0;width:1px;height:1px}
+.check .box{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--line);background:#fff;
+  display:grid;place-items:center;transition:.18s;flex:none}
+.check .box svg{width:14px;height:14px;color:#fff;opacity:0;transform:scale(.6);transition:.18s}
+.check input:checked + .box{background:var(--grad);border-color:transparent}
+.check input:checked + .box svg{opacity:1;transform:scale(1)}
+.check input:focus-visible + .box{outline:3px solid var(--plum);outline-offset:2px}
+.link{color:var(--coral);font-weight:600;text-decoration:none;font-size:14px}
+.link:hover{text-decoration:underline}
+.login-card .btn-primary{width:100%;margin-bottom:18px}
+.login-foot{text-align:center;font-size:14px;color:var(--muted)}
+
+/* ===================== ЭКРАН 2 — Календарь ===================== */
+.cal-toolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.weeknav{display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:5px;box-shadow:var(--shadow)}
+.weeknav button{width:40px;height:40px;border:none;background:transparent;border-radius:50%;cursor:pointer;
+  display:grid;place-items:center;color:var(--ink);transition:background .18s}
+.weeknav button svg{width:20px;height:20px}
+.weeknav button:hover{background:#FFEDE4;color:var(--coral)}
+.weeknav .wk{font-weight:600;font-size:14.5px;padding:0 10px;white-space:nowrap}
+.viewtoggle{display:flex;background:#fff;border-radius:999px;padding:5px;box-shadow:var(--shadow)}
+.viewtoggle button{border:none;background:transparent;cursor:pointer;padding:9px 16px;border-radius:999px;
+  font-weight:600;font-size:14px;color:var(--muted);min-height:40px}
+.viewtoggle button.on{background:var(--grad);color:#fff}
+.cal-toolbar .spacer{flex:1}
+
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px;font-size:13px;color:var(--muted)}
+.legend .li{display:inline-flex;align-items:center;gap:7px}
+.legend .sw{width:12px;height:12px;border-radius:4px}
+
+/* сетка недели */
+.calendar{background:#fff;border-radius:var(--r-tile);box-shadow:var(--shadow);overflow:hidden}
+.cal-scroll{overflow-x:auto}
+.cal-grid{display:grid;grid-template-columns:64px repeat(7,minmax(140px,1fr));min-width:760px}
+.cal-grid .cell{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:72px;padding:6px}
+.cal-grid .cell:nth-child(8n+1){border-right:1px solid var(--line)}
+.col-time .cell{border-right:1px solid var(--line)}
+.cal-head{position:sticky;top:0;background:#fff;z-index:2}
+.cal-head .cell{min-height:auto;padding:14px 8px;text-align:center;border-bottom:2px solid var(--line);font-weight:600}
+.cal-head .cell .d{font-size:12px;color:var(--muted)}
+.cal-head .cell .n{font-family:"Space Grotesk";font-size:18px}
+.cal-head .cell.today{color:var(--coral)}
+.cal-head .cell.today .n{background:var(--grad);color:#fff;display:inline-grid;place-items:center;width:32px;height:32px;border-radius:10px}
+.col-time .cell{font-size:12px;color:var(--muted);text-align:right;padding:6px 8px;border-right:2px solid var(--line);min-height:72px}
+.corner{border-right:2px solid var(--line);border-bottom:2px solid var(--line)}
+
+.slot{
+  border:none;width:100%;text-align:left;cursor:pointer;border-radius:13px;padding:8px 9px;
+  color:#fff;display:flex;flex-direction:column;gap:3px;transition:transform .15s,box-shadow .15s;height:100%;min-height:58px
+}
+.slot:hover{transform:translateY(-2px) scale(1.015);box-shadow:var(--shadow-lg)}
+.slot .t{font-size:11px;font-weight:600;opacity:.92}
+.slot .nm{font-size:13.5px;font-weight:700;font-family:"Space Grotesk";line-height:1.05}
+.slot .sv{font-size:11.5px;opacity:.95;font-weight:500}
+.slot.s-coral{background:linear-gradient(135deg,#FF6B6B,#FF8A5B)}
+.slot.s-mint{background:linear-gradient(135deg,#2DD4BF,#14B8A6)}
+.slot.s-plum{background:linear-gradient(135deg,#A855F7,#C879F7)}
+.slot.s-yellow{background:linear-gradient(135deg,#FFB84D,#FF9F45)}
+.slot .st{position:absolute}
+.slot-wrap{position:relative;height:100%}
+.slot .pin{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.9)}
+.empty-slot{width:100%;height:100%;min-height:58px;border:1.5px dashed var(--line);background:transparent;border-radius:13px;
+  cursor:pointer;color:#C9B6BC;display:grid;place-items:center;transition:.18s}
+.empty-slot:hover{border-color:var(--coral);color:var(--coral);background:#FFF4EE}
+.empty-slot svg{width:18px;height:18px}
+
+/* мобильный список календаря */
+.cal-mobile{display:none}
+.day-group{margin-bottom:18px}
+.day-group h3{font-size:16px;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+.day-group h3 .dnum{width:30px;height:30px;border-radius:9px;background:#FFEDE4;color:var(--coral);
+  display:grid;place-items:center;font-size:14px}
+.mslot{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:13px;box-shadow:var(--shadow);
+  margin-bottom:9px;cursor:pointer;border:none;width:100%;text-align:left;transition:transform .15s}
+.mslot:hover{transform:translateX(3px)}
+.mslot .tcol{width:54px;flex:none;text-align:center}
+.mslot .tcol .tt{font-family:"Space Grotesk";font-weight:700;font-size:15px}
+.mslot .bar{width:5px;align-self:stretch;border-radius:999px}
+.mslot .info .nm{font-weight:700;font-size:15px}
+.mslot .info .sv{font-size:13px;color:var(--muted)}
+
+/* ===================== ЭКРАН 3 — Карточка клиента ===================== */
+.client-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:20px;align-items:start}
+.visit-head{display:flex;align-items:center;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.client-avatar{width:64px;height:64px;border-radius:20px;flex:none;display:grid;place-items:center;color:#fff;
+  font-family:"Space Grotesk";font-weight:700;font-size:24px;background:linear-gradient(135deg,#FF6B6B,#FF9F45);box-shadow:var(--shadow)}
+.visit-head .meta h2{font-size:24px}
+.visit-head .meta .when{color:var(--muted);font-size:14px;display:flex;align-items:center;gap:7px;margin-top:4px}
+.visit-head .meta .when svg{width:15px;height:15px}
+.visit-head .actions{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:8px}
+.detail{background:#FFF8F3;border-radius:var(--r-sm);padding:13px 15px}
+.detail .k{font-size:12px;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:7px;margin-bottom:4px}
+.detail .k svg{width:14px;height:14px}
+.detail .v{font-size:15px;font-weight:600}
+.detail.full{grid-column:1/-1}
+
+.section-title{font-size:17px;margin:22px 0 13px;display:flex;align-items:center;gap:9px}
+.section-title svg{width:19px;height:19px;color:var(--coral)}
+
+.remind-row{display:flex;align-items:center;gap:13px;padding:13px 0;border-bottom:1px solid var(--line)}
+.remind-row:last-child{border-bottom:none}
+.remind-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;color:#fff}
+.remind-ic svg{width:20px;height:20px}
+.ic-tg{background:linear-gradient(135deg,#2AABEE,#229ED9)}
+.ic-mail{background:linear-gradient(135deg,#FF9F45,#FF6B6B)}
+.ic-sms{background:linear-gradient(135deg,#A855F7,#C879F7)}
+.remind-row .rinfo{flex:1}
+.remind-row .rinfo b{font-size:14.5px}
+.remind-row .rinfo span{display:block;font-size:13px;color:var(--muted)}
+
+.history .hrow{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.history .hrow:last-child{border-bottom:none}
+.history .hdot{width:11px;height:11px;border-radius:50%;flex:none}
+.history .hrow .ht{font-size:13px;color:var(--muted);width:96px;flex:none}
+.history .hrow .hs{font-size:14px;font-weight:600}
+.history .hrow .hp{margin-left:auto;font-size:13px;color:var(--muted)}
+
+/* ===================== ЭКРАН 4 — Каскад ===================== */
+.cascade-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:start}
+.explain{background:linear-gradient(135deg,#FFF1E8,#FFE9F0);border-radius:var(--r-tile);padding:18px 20px;margin-bottom:20px;
+  display:flex;gap:14px;align-items:flex-start}
+.explain .ei{width:42px;height:42px;border-radius:13px;background:var(--grad);display:grid;place-items:center;flex:none;color:#fff}
+.explain .ei svg{width:22px;height:22px}
+.explain p{margin:0;font-size:14px;color:#7A4A3A}
+.explain b{color:#C2410C}
+
+.chan-list{display:flex;flex-direction:column;gap:14px}
+.channel{
+  background:#fff;border-radius:var(--r-tile);box-shadow:var(--shadow);padding:16px 18px;
+  display:flex;align-items:center;gap:14px;transition:box-shadow .18s,transform .12s;position:relative
+}
+.channel.dragging{opacity:.5;box-shadow:var(--shadow-lg)}
+.channel.drag-over{transform:scale(1.01);box-shadow:0 0 0 2px var(--coral),var(--shadow-lg)}
+.grip{cursor:grab;color:#C9B6BC;display:grid;place-items:center;padding:6px;border-radius:9px;flex:none;touch-action:none}
+.grip:hover{background:#FFEDE4;color:var(--coral)}
+.grip:active{cursor:grabbing}
+.grip svg{width:20px;height:20px}
+.chan-num{width:30px;height:30px;border-radius:10px;background:#FFEDE4;color:var(--coral);font-family:"Space Grotesk";
+  font-weight:700;display:grid;place-items:center;flex:none;font-size:15px}
+.chan-ic{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;flex:none;color:#fff}
+.chan-ic svg{width:24px;height:24px}
+.chan-body{flex:1;min-width:0}
+.chan-body .cn{font-family:"Space Grotesk";font-weight:600;font-size:16px}
+.chan-body .cd{font-size:13px;color:var(--muted);margin-top:2px}
+.chan-body select{margin-top:7px;border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;font-family:inherit;
+  font-size:13px;background:#fff;color:var(--ink);cursor:pointer;max-width:100%;min-width:0;width:100%}
+.chan-body select:focus{outline:none;border-color:var(--coral);box-shadow:0 0 0 3px rgba(255,107,107,.14)}
+
+/* тумблер */
+.switch{position:relative;display:inline-block;width:50px;height:28px;flex:none}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch .track{position:absolute;inset:0;background:#E7D7CF;border-radius:999px;transition:.22s;cursor:pointer}
+.switch .track::before{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;
+  top:3px;left:3px;transition:.22s;box-shadow:0 2px 5px rgba(0,0,0,.18)}
+.switch input:checked + .track{background:var(--grad)}
+.switch input:checked + .track::before{transform:translateX(22px)}
+.switch input:focus-visible + .track{outline:3px solid var(--plum);outline-offset:2px}
+
+.preview-msg{background:linear-gradient(135deg,#EAFBF7,#E8F4FF);border-radius:18px;padding:16px;margin-top:14px;position:relative}
+.preview-msg .pm-head{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted);font-weight:600;margin-bottom:9px}
+.preview-msg .pm-head .ic-tg{width:28px;height:28px;border-radius:9px}
+.preview-msg .pm-head .ic-tg svg{width:15px;height:15px}
+.bubble{background:#fff;border-radius:6px 16px 16px 16px;padding:13px 15px;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.06);line-height:1.55}
+.bubble .time{display:block;text-align:right;font-size:11px;color:var(--muted);margin-top:5px}
+
+.fallback{display:flex;align-items:flex-start;gap:13px;padding:16px;background:#FFF8F3;border-radius:18px;margin-top:14px}
+.fallback .fi{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#A855F7,#FB4E6D);
+  display:grid;place-items:center;color:#fff;flex:none}
+.fallback .fi svg{width:20px;height:20px}
+.fallback .fb-body{flex:1}
+.fallback .fb-body .fh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fallback .fb-body b{font-size:14.5px}
+.fallback .fb-body p{margin:3px 0 9px;font-size:13px;color:var(--muted)}
+
+/* ===================== ЭКРАН 5 — Аналитика ===================== */
+.an-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-top:16px;align-items:start}
+.chart-card h3{font-size:17px;margin-bottom:4px}
+.chart-card .csub{color:var(--muted);font-size:13px;margin-bottom:18px}
+.bars{display:flex;align-items:flex-end;gap:18px;height:200px;padding-top:10px}
+.barcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end}
+.barstack{width:100%;max-width:46px;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;height:100%}
+.bar{border-radius:7px 7px 4px 4px;transition:height .4s ease;position:relative}
+.bar.came{background:linear-gradient(180deg,#2DD4BF,#14B8A6)}
+.bar.miss{background:linear-gradient(180deg,#FFB1BF,#FB4E6D);border-radius:4px 4px 7px 7px}
+.barcol .blab{font-size:12px;color:var(--muted);font-weight:600}
+.chart-legend{display:flex;gap:18px;margin-top:16px;font-size:13px}
+.chart-legend .cl{display:inline-flex;align-items:center;gap:7px;color:var(--muted)}
+.chart-legend .sw{width:13px;height:13px;border-radius:4px}
+
+.funnel{display:flex;flex-direction:column;gap:12px}
+.fn-row{display:flex;align-items:center;gap:12px}
+.fn-row .fn-lab{width:118px;flex:none;font-size:13.5px;font-weight:600}
+.fn-bar{flex:1;height:34px;border-radius:10px;background:#FFF1EA;overflow:hidden;position:relative}
+.fn-fill{height:100%;border-radius:10px;display:flex;align-items:center;padding-left:12px;color:#fff;font-weight:700;
+  font-size:13px;font-family:"Space Grotesk"}
+
+/* таблица лога */
+.log-card{margin-top:16px;overflow:hidden}
+.log-card .lh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+.table-scroll{overflow-x:auto}
+table.log{width:100%;border-collapse:collapse;min-width:660px}
+table.log th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em;
+  padding:0 14px 12px;border-bottom:2px solid var(--line)}
+table.log td{padding:13px 14px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
+table.log tr:last-child td{border-bottom:none}
+table.log tr:hover td{background:#FFF8F3}
+.cell-chan{display:inline-flex;align-items:center;gap:9px;font-weight:600}
+.cell-chan .ci{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:#fff;flex:none}
+.cell-chan .ci svg{width:15px;height:15px}
+.cell-client{display:inline-flex;align-items:center;gap:10px;font-weight:600}
+.mini-av{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:#fff;font-size:13px;
+  font-family:"Space Grotesk";font-weight:700;flex:none}
+
+/* ===================== Нижний таб-бар (мобайл) ===================== */
+.tabbar{display:none;position:fixed;bottom:0;left:0;right:0;z-index:40;background:rgba(255,255,255,.94);
+  backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.tabbar-in{display:flex;justify-content:space-around;max-width:560px;margin:0 auto}
+.tab{flex:1;border:none;background:transparent;cursor:pointer;padding:7px 4px;border-radius:14px;display:flex;
+  flex-direction:column;align-items:center;gap:3px;color:var(--muted);font-size:10.5px;font-weight:600;min-height:54px}
+.tab svg{width:23px;height:23px}
+.tab.active{color:var(--coral)}
+.tab.active .tab-ic{background:var(--grad);color:#fff}
+.tab-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;transition:.18s}
+
+/* ===================== Адаптив ===================== */
+@media(max-width:1100px){
+  .client-grid,.cascade-grid,.an-grid{grid-template-columns:1fr}
+  /* Снимаем min-width:auto у грид-элементов: иначе колонка 1fr раздувается
+     до min-content содержимого (карточки каналов) и даёт горизонтальный скролл */
+  .client-grid>*,.cascade-grid>*,.an-grid>*{min-width:0}
+}
+@media(max-width:860px){
+  .bento{grid-template-columns:repeat(2,1fr)}
+  .login-wrap{grid-template-columns:1fr}
+  .login-art{display:none}
+  .mainnav{display:none}
+  .tabbar{display:block}
+  .topbar-in{padding:12px 16px}
+  .who{display:none}
+  .screens{padding:20px 16px 96px}
+  .cal-grid{display:none}
+  .cal-mobile{display:block}
+  .legend{display:none}
+  .page-head h1{font-size:25px}
+}
+@media(max-width:560px){
+  .detail-grid{grid-template-columns:1fr}
+  .visit-head .actions{margin-left:0;width:100%}
+  .visit-head .actions .btn{flex:1}
+  .bars{gap:9px}
+  .page-head .btn{flex:1}
+  .cal-toolbar{gap:10px}
+}
+@media(min-width:1600px){
+  .screens,.topbar-in{max-width:1480px}
+  .page-head h1{font-size:34px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms!important;transition-duration:.001ms!important}
+}
+@media(max-width:420px){
+  .channel{padding:10px 12px;gap:8px;flex-wrap:nowrap}
+  .chan-num{display:none}
+  .grip{display:none}
+  .chan-body select{font-size:12px;padding:5px 8px}
+  .fallback{flex-wrap:wrap;gap:10px}
+  .fallback .fi{width:34px;height:34px}
+}
+</style>
+</head>
+<body>
+<a href="#main" class="skip">Перейти к содержимому</a>
+<div class="blobs" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
+
+<!-- ============ SVG-спрайт: переиспользуемые иконки ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="11" width="3" height="7" rx="1"/><rect x="13" y="7" width="3" height="11" rx="1"/><rect x="19" y="13" width="0" height="5"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><path d="M16 5.5a3 3 0 0 1 0 5.7M17 14.5a5.4 5.4 0 0 1 3.5 5.5"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m3 6 9 6 9-6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.9 4.2A10.9 10.9 0 0 1 12 4c6.5 0 10 7 10 7a18 18 0 0 1-3.3 4.2M6.3 6.3A18 18 0 0 0 2 11s3.5 7 10 7a10.6 10.6 0 0 0 4.6-1M3 3l18 18M9.5 9.5a3 3 0 0 0 4.2 4.2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-arrow-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-arrow-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h4l2 5-2.5 1.5a12 12 0 0 0 6 6L19 13l2 5v3a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1Z"/></symbol>
+    <symbol id="i-tg" viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.3 18.7 19.6c-.24 1.06-.87 1.32-1.76.82l-4.86-3.58-2.34 2.26c-.26.26-.48.48-.98.48l.35-4.96 9.02-8.15c.4-.35-.08-.55-.6-.2L6.39 13.4l-4.8-1.5c-1.04-.32-1.06-1.04.22-1.54L20.55 2.9c.87-.32 1.63.2 1.35 1.4Z"/></symbol>
+    <symbol id="i-sms" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.5 7.2L3 21l1.8-6.5A8 8 0 1 1 21 12Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="15" cy="18" r="1.6"/></symbol>
+    <symbol id="i-flow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/><path d="M10 6.5h4a3 3 0 0 1 3 3V14"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4Z"/></symbol>
+    <symbol id="i-trend" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 6-6 4 4 8-8"/><path d="M17 7h4v4"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l-5-5 5-5M5 12h12"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+
+<!-- ============================ ЭКРАН 1: ВХОД ============================ -->
+<section id="scr-login" class="screen active login-wrap" aria-labelledby="login-h">
+  <div class="login-art" aria-hidden="true">
+    <span class="a-blob ab1"></span><span class="a-blob ab2"></span>
+    <a href="#" class="logo" style="color:#fff" onclick="return false">
+      <span class="logo-mark">
+        <!-- белая версия логотипа на цветном фоне -->
+        <svg viewBox="0 0 48 48" width="42" height="42" fill="none" aria-hidden="true">
+          <path d="M24 7c6.4 0 11 4.8 11 11.5 0 6.5 1.6 9.2 3.4 11.2.9 1 .3 2.8-1.4 2.8H11c-1.7 0-2.3-1.8-1.4-2.8 1.8-2 3.4-4.7 3.4-11.2C13 11.8 17.6 7 24 7Z" fill="#fff" opacity=".95"/>
+          <path d="M20.5 38a3.6 3.6 0 0 0 7 0Z" fill="#fff"/>
+          <path d="M24 14.5c2.6 2.4 4 4.6 4 6.8a4 4 0 1 1-8 0c0-2.2 1.4-4.4 4-6.8Z" fill="#FF6B6B"/>
+          <circle cx="35.5" cy="9.5" r="3" fill="#2DD4BF"/>
+        </svg>
+      </span>
+      <span class="logo-word" style="color:#fff">Не&nbsp;<b>забыл</b></span>
+    </a>
+    <p class="art-quote">Ни один клиент не забудет о визите. И вы — тоже.</p>
+    <div class="art-list">
+      <div class="it"><span><svg><use href="#i-cal"/></svg></span>Расписание и слоты под рукой</div>
+      <div class="it"><span><svg><use href="#i-bell"/></svg></span>Каскад напоминаний: Telegram → Email → SMS</div>
+      <div class="it"><span><svg><use href="#i-trend"/></svg></span>Меньше неявок — больше дохода</div>
+    </div>
+  </div>
+
+  <div class="login-form-side">
+    <form class="login-card" onsubmit="login(event)">
+      <a href="#" class="logo" onclick="return false" aria-label="Не забыл — на главную">
+        <span class="logo-mark">
+          <!-- основной цветной логотип-знак: колокольчик + капля-бьюти + мятный звон -->
+          <svg viewBox="0 0 48 48" width="42" height="42" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="bellG" x1="10" y1="6" x2="38" y2="34" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FF6B6B"/><stop offset="1" stop-color="#FF9F45"/>
+              </linearGradient>
+            </defs>
+            <path d="M24 7c6.4 0 11 4.8 11 11.5 0 6.5 1.6 9.2 3.4 11.2.9 1 .3 2.8-1.4 2.8H11c-1.7 0-2.3-1.8-1.4-2.8 1.8-2 3.4-4.7 3.4-11.2C13 11.8 17.6 7 24 7Z" fill="url(#bellG)"/>
+            <path d="M20.5 38a3.6 3.6 0 0 0 7 0Z" fill="url(#bellG)"/>
+            <path d="M24 14.5c2.6 2.4 4 4.6 4 6.8a4 4 0 1 1-8 0c0-2.2 1.4-4.4 4-6.8Z" fill="#fff" opacity=".92"/>
+            <circle cx="35.5" cy="9.5" r="3" fill="#2DD4BF"/>
+            <path d="M38.5 13.5c1.5 1 2.4 2.6 2.6 4.3M9.5 13.5c-1.5 1-2.4 2.6-2.6 4.3" stroke="#FF9F45" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+          </svg>
+        </span>
+        <span class="logo-word">Не&nbsp;<b>забыл</b></span>
+      </a>
+
+      <h1 id="login-h">С возвращением 👋</h1>
+      <p class="lead">Войдите в кабинет мастера, чтобы продолжить работу с расписанием.</p>
+
+      <div class="field">
+        <label for="email">Электронная почта</label>
+        <div class="input-wrap">
+          <svg aria-hidden="true"><use href="#i-mail"/></svg>
+          <input id="email" name="email" type="email" autocomplete="email" placeholder="masterskaya@example.com" value="elena.salon@example.com" required>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="pass">Пароль</label>
+        <div class="input-wrap">
+          <svg aria-hidden="true"><use href="#i-lock"/></svg>
+          <input id="pass" name="pass" type="password" autocomplete="current-password" placeholder="Ваш пароль" value="моисалон2026" required>
+          <button type="button" class="pw-toggle" aria-label="Показать пароль" aria-pressed="false" onclick="togglePw(this)">
+            <svg aria-hidden="true"><use href="#i-eye"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="row-between">
+        <label class="check">
+          <input type="checkbox" checked>
+          <span class="box"><svg aria-hidden="true"><use href="#i-check"/></svg></span>
+          Запомнить меня
+        </label>
+        <a href="#" class="link" onclick="return false">Забыли пароль?</a>
+      </div>
+
+      <button type="submit" class="btn btn-primary">
+        <svg aria-hidden="true"><use href="#i-logout"/></svg>
+        Войти в кабинет
+      </button>
+
+      <p class="login-foot">Ещё нет аккаунта? <a href="#" class="link" onclick="return false">Зарегистрироваться</a></p>
+    </form>
+  </div>
+</section>
+
+<!-- ============================ ОБОЛОЧКА ЭКРАНОВ 2–5 ============================ -->
+<div id="app-shell" style="display:none">
+  <header class="topbar">
+    <div class="topbar-in">
+      <a href="#" class="logo" onclick="return false" aria-label="Не забыл — главная">
+        <span class="logo-mark">
+          <svg viewBox="0 0 48 48" width="42" height="42" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="bellG2" x1="10" y1="6" x2="38" y2="34" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FF6B6B"/><stop offset="1" stop-color="#FF9F45"/>
+              </linearGradient>
+            </defs>
+            <path d="M24 7c6.4 0 11 4.8 11 11.5 0 6.5 1.6 9.2 3.4 11.2.9 1 .3 2.8-1.4 2.8H11c-1.7 0-2.3-1.8-1.4-2.8 1.8-2 3.4-4.7 3.4-11.2C13 11.8 17.6 7 24 7Z" fill="url(#bellG2)"/>
+            <path d="M20.5 38a3.6 3.6 0 0 0 7 0Z" fill="url(#bellG2)"/>
+            <path d="M24 14.5c2.6 2.4 4 4.6 4 6.8a4 4 0 1 1-8 0c0-2.2 1.4-4.4 4-6.8Z" fill="#fff" opacity=".92"/>
+            <circle cx="35.5" cy="9.5" r="3" fill="#2DD4BF"/>
+          </svg>
+        </span>
+        <span class="logo-word">Не&nbsp;<b>забыл</b></span>
+      </a>
+
+      <nav class="mainnav" aria-label="Основная навигация">
+        <button class="navlink active" data-go="calendar"><svg aria-hidden="true"><use href="#i-cal"/></svg>Расписание</button>
+        <button class="navlink" data-go="client"><svg aria-hidden="true"><use href="#i-user"/></svg>Клиент</button>
+        <button class="navlink" data-go="cascade"><svg aria-hidden="true"><use href="#i-bell"/></svg>Уведомления</button>
+        <button class="navlink" data-go="analytics"><svg aria-hidden="true"><use href="#i-chart"/></svg>Аналитика</button>
+      </nav>
+
+      <div class="who"><b>Елена Воронцова</b><span>Мастер-колорист</span></div>
+      <div class="avatar" aria-hidden="true">ЕВ</div>
+      <button class="navlink" data-go="logout" aria-label="Выйти из кабинета" title="Выйти" style="margin:0;padding:11px">
+        <svg aria-hidden="true"><use href="#i-logout"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main" class="screens">
+
+    <!-- ===================== ЭКРАН 2: КАЛЕНДАРЬ ===================== -->
+    <section id="scr-calendar" class="screen active" aria-labelledby="cal-h">
+      <div class="page-head">
+        <div>
+          <h1 id="cal-h">Расписание</h1>
+          <p class="sub">Неделя из 7 дней · 12 визитов запланировано</p>
+        </div>
+        <button class="btn btn-primary" onclick="newVisit()"><svg aria-hidden="true"><use href="#i-plus"/></svg>Новый визит</button>
+      </div>
+
+      <div class="cal-toolbar">
+        <div class="weeknav">
+          <button id="wk-prev" aria-label="Предыдущая неделя"><svg aria-hidden="true"><use href="#i-arrow-l"/></svg></button>
+          <span class="wk" id="wk-label">Пн 16 — Вс 22 июня</span>
+          <button id="wk-next" aria-label="Следующая неделя"><svg aria-hidden="true"><use href="#i-arrow-r"/></svg></button>
+        </div>
+        <div class="viewtoggle" role="group" aria-label="Вид календаря">
+          <button class="on" id="view-week" aria-pressed="true">Неделя</button>
+          <button id="view-day" aria-pressed="false">День</button>
+        </div>
+        <div class="spacer"></div>
+      </div>
+
+      <div class="legend" aria-hidden="true">
+        <span class="li"><span class="sw" style="background:#FF6B6B"></span>Окрашивание</span>
+        <span class="li"><span class="sw" style="background:#2DD4BF"></span>Стрижка</span>
+        <span class="li"><span class="sw" style="background:#A855F7"></span>Маникюр</span>
+        <span class="li"><span class="sw" style="background:#FF9F45"></span>Уход / прочее</span>
+      </div>
+
+      <!-- сетка недели (десктоп/планшет) -->
+      <div class="calendar">
+        <div class="cal-scroll">
+          <div class="cal-grid" id="cal-grid"><!-- генерируется JS --></div>
+        </div>
+      </div>
+
+      <!-- список по дням (мобайл) -->
+      <div class="cal-mobile" id="cal-mobile"><!-- генерируется JS --></div>
+    </section>
+
+    <!-- ===================== ЭКРАН 3: КАРТОЧКА КЛИЕНТА ===================== -->
+    <section id="scr-client" class="screen" aria-labelledby="client-h">
+      <button class="btn btn-ghost btn-sm" style="margin-bottom:18px" data-go="calendar">
+        <svg aria-hidden="true"><use href="#i-back"/></svg>К расписанию
+      </button>
+
+      <div class="client-grid">
+        <div class="card">
+          <div class="visit-head">
+            <div class="client-avatar" aria-hidden="true" id="cl-initials">АП</div>
+            <div class="meta">
+              <h2 id="client-h"><span id="cl-name">Анна Петрова</span></h2>
+              <div class="when">
+                <svg aria-hidden="true"><use href="#i-clock"/></svg>
+                <span id="cl-when">18 июня, среда · 15:00–17:30</span>
+                <span class="badge b-ok" id="cl-status"><span class="dot"></span>Подтверждён</span>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn btn-ghost btn-sm" onclick="alert('Режим редактирования карточки')"><svg aria-hidden="true"><use href="#i-edit"/></svg>Редактировать</button>
+            </div>
+          </div>
+
+          <div class="detail-grid">
+            <div class="detail full">
+              <div class="k"><svg aria-hidden="true"><use href="#i-spark"/></svg>Услуга</div>
+              <div class="v" id="cl-service">Окрашивание + уход</div>
+            </div>
+            <div class="detail">
+              <div class="k"><svg aria-hidden="true"><use href="#i-mail"/></svg>Email</div>
+              <div class="v">anna.petrova@example.com</div>
+            </div>
+            <div class="detail">
+              <div class="k"><svg aria-hidden="true"><use href="#i-phone"/></svg>Телефон</div>
+              <div class="v">+7 916 000-00-00</div>
+            </div>
+            <div class="detail">
+              <div class="k"><svg aria-hidden="true"><use href="#i-tg"/></svg>Telegram</div>
+              <div class="v">@anna_example</div>
+            </div>
+            <div class="detail">
+              <div class="k"><svg aria-hidden="true"><use href="#i-trend"/></svg>Стоимость</div>
+              <div class="v">6 800 ₽</div>
+            </div>
+          </div>
+
+          <h3 class="section-title"><svg aria-hidden="true"><use href="#i-bell"/></svg>Напоминания по этому визиту</h3>
+          <div class="remind-row">
+            <div class="remind-ic ic-tg"><svg aria-hidden="true"><use href="#i-tg"/></svg></div>
+            <div class="rinfo"><b>Telegram</b><span>За 24 часа · 17 июня, 15:00</span></div>
+            <span class="badge b-ok"><span class="dot"></span>Отправлено</span>
+          </div>
+          <div class="remind-row">
+            <div class="remind-ic ic-tg"><svg aria-hidden="true"><use href="#i-tg"/></svg></div>
+            <div class="rinfo"><b>Telegram</b><span>Подтверждение визита</span></div>
+            <span class="badge b-ok"><span class="dot"></span>Прочитано</span>
+          </div>
+          <div class="remind-row">
+            <div class="remind-ic ic-mail"><svg aria-hidden="true"><use href="#i-mail"/></svg></div>
+            <div class="rinfo"><b>Email</b><span>За 4 часа · 18 июня, 11:00</span></div>
+            <span class="badge b-wait"><span class="dot"></span>Запланировано</span>
+          </div>
+
+          <div class="actions" style="display:flex;gap:11px;margin-top:22px;flex-wrap:wrap">
+            <button class="btn btn-primary" onclick="alert('Изменения сохранены')"><svg aria-hidden="true"><use href="#i-check"/></svg>Сохранить</button>
+            <button class="btn btn-danger" onclick="alert('Визит отменён, клиент уведомлён')"><svg aria-hidden="true"><use href="#i-x"/></svg>Отменить визит</button>
+          </div>
+        </div>
+
+        <div class="card history">
+          <h3 class="section-title" style="margin-top:0"><svg aria-hidden="true"><use href="#i-clock"/></svg>История визитов</h3>
+          <div class="hrow"><span class="hdot" style="background:#14B8A6"></span><span class="ht">21 мая</span><span class="hs">Окрашивание</span><span class="hp">пришла</span></div>
+          <div class="hrow"><span class="hdot" style="background:#14B8A6"></span><span class="ht">9 апр</span><span class="hs">Тонирование</span><span class="hp">пришла</span></div>
+          <div class="hrow"><span class="hdot" style="background:#14B8A6"></span><span class="ht">12 мар</span><span class="hs">Стрижка + укладка</span><span class="hp">пришла</span></div>
+          <div class="hrow"><span class="hdot" style="background:#FB4E6D"></span><span class="ht">5 фев</span><span class="hs">Окрашивание</span><span class="hp">не пришла</span></div>
+          <div class="hrow"><span class="hdot" style="background:#14B8A6"></span><span class="ht">14 янв</span><span class="hs">Уход для волос</span><span class="hp">пришла</span></div>
+
+          <div style="margin-top:18px;padding:15px;background:#FFF8F3;border-radius:16px">
+            <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px"><span>Доходимость клиента</span><b style="color:#0F766E">83%</b></div>
+            <div style="height:10px;border-radius:999px;background:#FFE4E9;overflow:hidden">
+              <div style="height:100%;width:83%;background:linear-gradient(90deg,#2DD4BF,#14B8A6);border-radius:999px"></div>
+            </div>
+            <p style="margin:9px 0 0;font-size:12.5px;color:var(--muted)">5 визитов за полгода · постоянный клиент</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ЭКРАН 4: КАСКАД УВЕДОМЛЕНИЙ ===================== -->
+    <section id="scr-cascade" class="screen" aria-labelledby="casc-h">
+      <div class="page-head">
+        <div>
+          <h1 id="casc-h">Каскад уведомлений</h1>
+          <p class="sub">Перетаскивайте каналы, чтобы изменить приоритет</p>
+        </div>
+        <button class="btn btn-primary" onclick="alert('Настройки каскада сохранены')"><svg aria-hidden="true"><use href="#i-check"/></svg>Сохранить настройки</button>
+      </div>
+
+      <div class="explain">
+        <div class="ei"><svg aria-hidden="true"><use href="#i-flow"/></svg></div>
+        <p>Напоминания отправляются <b>по очереди</b>: сначала первый канал. Если клиент не отреагировал за указанное время — подключается следующий. Так сообщение точно дойдёт, но без лишнего спама.</p>
+      </div>
+
+      <div class="cascade-grid">
+        <div>
+          <div class="chan-list" id="chan-list">
+            <!-- Канал 1 -->
+            <div class="channel" draggable="true" data-id="tg">
+              <button class="grip" aria-label="Перетащить канал Telegram" title="Перетащить"><svg aria-hidden="true"><use href="#i-grip"/></svg></button>
+              <div class="chan-num">1</div>
+              <div class="chan-ic ic-tg"><svg aria-hidden="true"><use href="#i-tg"/></svg></div>
+              <div class="chan-body">
+                <div class="cn">Telegram</div>
+                <div class="cd">Бесплатно · мгновенная доставка</div>
+                <label class="sr-only" for="delay-tg">Задержка для Telegram</label>
+                <select id="delay-tg">
+                  <option>За 24 часа до визита</option>
+                  <option>За 48 часов до визита</option>
+                  <option>За 3 часа до визита</option>
+                </select>
+              </div>
+              <label class="switch"><input type="checkbox" checked aria-label="Включить Telegram"><span class="track"></span></label>
+            </div>
+            <!-- Канал 2 -->
+            <div class="channel" draggable="true" data-id="mail">
+              <button class="grip" aria-label="Перетащить канал Email" title="Перетащить"><svg aria-hidden="true"><use href="#i-grip"/></svg></button>
+              <div class="chan-num">2</div>
+              <div class="chan-ic ic-mail"><svg aria-hidden="true"><use href="#i-mail"/></svg></div>
+              <div class="chan-body">
+                <div class="cn">Email</div>
+                <div class="cd">Бесплатно · если нет ответа в Telegram</div>
+                <label class="sr-only" for="delay-mail">Задержка для Email</label>
+                <select id="delay-mail">
+                  <option>Если нет ответа за 4 часа</option>
+                  <option>Если нет ответа за 8 часов</option>
+                  <option>Если нет ответа за 12 часов</option>
+                </select>
+              </div>
+              <label class="switch"><input type="checkbox" checked aria-label="Включить Email"><span class="track"></span></label>
+            </div>
+            <!-- Канал 3 -->
+            <div class="channel" draggable="true" data-id="sms">
+              <button class="grip" aria-label="Перетащить канал SMS" title="Перетащить"><svg aria-hidden="true"><use href="#i-grip"/></svg></button>
+              <div class="chan-num">3</div>
+              <div class="chan-ic ic-sms"><svg aria-hidden="true"><use href="#i-sms"/></svg></div>
+              <div class="chan-body">
+                <div class="cn">SMS</div>
+                <div class="cd">3,5 ₽ за сообщение · крайний канал</div>
+                <label class="sr-only" for="delay-sms">Задержка для SMS</label>
+                <select id="delay-sms">
+                  <option>Если нет ответа за 2 часа</option>
+                  <option>Если нет ответа за 4 часа</option>
+                  <option>За 2 часа до визита</option>
+                </select>
+              </div>
+              <label class="switch"><input type="checkbox" aria-label="Включить SMS"><span class="track"></span></label>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:18px">
+            <h3 class="section-title" style="margin-top:0"><svg aria-hidden="true"><use href="#i-shield"/></svg>Если все каналы молчат</h3>
+            <div class="fallback">
+              <div class="fi"><svg aria-hidden="true"><use href="#i-shield"/></svg></div>
+              <div class="fb-body">
+                <div class="fh"><b>Уведомить мастера</b><label class="switch"><input type="checkbox" checked aria-label="Включить уведомление мастеру"><span class="track"></span></label></div>
+                <p>Если клиент не отреагировал ни на один канал — пришлём вам сигнал, чтобы вы позвонили лично.</p>
+                <label class="sr-only" for="fb-chan">Канал для мастера</label>
+                <select id="fb-chan">
+                  <option>Telegram мастера (@elena_master)</option>
+                  <option>Email мастера (elena.salon@example.com)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title" style="margin-top:0"><svg aria-hidden="true"><use href="#i-send"/></svg>Превью сообщения</h3>
+          <p style="color:var(--muted);font-size:13.5px;margin:0 0 4px">Так напоминание увидит клиент:</p>
+          <div class="preview-msg">
+            <div class="pm-head"><span class="chan-ic ic-tg" style="width:28px;height:28px;border-radius:9px"><svg aria-hidden="true" style="width:15px;height:15px"><use href="#i-tg"/></svg></span>Не забыл · бот</div>
+            <div class="bubble">
+              Здравствуйте, Анна! 🌸 Напоминаем о визите в салон <b>18 июня в 15:00</b>.<br>
+              Услуга: окрашивание + уход. Мастер — Елена.<br><br>
+              Подтвердите визит, пожалуйста: <b>Да, приду</b> / <b>Перенести</b>.
+              <span class="time">17 июня, 15:00 ✓✓</span>
+            </div>
+          </div>
+          <div style="margin-top:16px;padding:14px;background:#FFF8F3;border-radius:14px;font-size:13px;color:var(--muted)">
+            <b style="color:var(--ink)">Подсказка.</b> Подставляются: имя клиента, дата, время, услуга и имя мастера. Эмодзи можно отключить в настройках текста.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ЭКРАН 5: АНАЛИТИКА ===================== -->
+    <section id="scr-analytics" class="screen" aria-labelledby="an-h">
+      <div class="page-head">
+        <div>
+          <h1 id="an-h">Аналитика</h1>
+          <p class="sub">Июнь 2026 · сравнение с маем</p>
+        </div>
+        <div class="viewtoggle" role="group" aria-label="Период">
+          <button class="on" aria-pressed="true">Месяц</button>
+          <button aria-pressed="false">Квартал</button>
+        </div>
+      </div>
+
+      <div class="bento">
+        <div class="kpi k1">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start"><div class="ic"><svg aria-hidden="true"><use href="#i-cal"/></svg></div><span class="trend">+12%</span></div>
+          <div><div class="num">86</div><div class="lab">Визитов за месяц</div></div>
+        </div>
+        <div class="kpi k2">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start"><div class="ic"><svg aria-hidden="true"><use href="#i-check"/></svg></div><span class="trend">+6%</span></div>
+          <div><div class="num">91%</div><div class="lab">Пришли вовремя</div></div>
+        </div>
+        <div class="kpi k3">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start"><div class="ic"><svg aria-hidden="true"><use href="#i-x"/></svg></div><span class="trend">−4%</span></div>
+          <div><div class="num">8</div><div class="lab">Не пришли</div></div>
+        </div>
+        <div class="kpi k4">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start"><div class="ic"><svg aria-hidden="true"><use href="#i-send"/></svg></div><span class="trend">+18%</span></div>
+          <div><div class="num">214</div><div class="lab">Отправлено напоминаний</div></div>
+        </div>
+      </div>
+
+      <div class="an-grid">
+        <div class="card chart-card">
+          <h3>Доходимость по неделям</h3>
+          <p class="csub">Пришли и неявки за 6 недель</p>
+          <div class="bars" id="bars" role="img" aria-label="Столбчатый график: пришли против неявок по неделям. Доля пришедших стабильно растёт.">
+            <!-- генерируется JS -->
+          </div>
+          <div class="chart-legend">
+            <span class="cl"><span class="sw" style="background:#14B8A6"></span>Пришли</span>
+            <span class="cl"><span class="sw" style="background:#FB4E6D"></span>Не пришли</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="section-title" style="margin-top:0"><svg aria-hidden="true"><use href="#i-flow"/></svg>Воронка напоминаний</h3>
+          <div class="funnel">
+            <div class="fn-row"><span class="fn-lab">Отправлено</span><div class="fn-bar"><div class="fn-fill" style="width:100%;background:linear-gradient(90deg,#FF6B6B,#FF9F45)">214</div></div></div>
+            <div class="fn-row"><span class="fn-lab">Доставлено</span><div class="fn-bar"><div class="fn-fill" style="width:94%;background:linear-gradient(90deg,#FF9F45,#FFC94D)">201</div></div></div>
+            <div class="fn-row"><span class="fn-lab">Прочитано</span><div class="fn-bar"><div class="fn-fill" style="width:78%;background:linear-gradient(90deg,#2DD4BF,#14B8A6)">167</div></div></div>
+            <div class="fn-row"><span class="fn-lab">Подтвердили</span><div class="fn-bar"><div class="fn-fill" style="width:62%;background:linear-gradient(90deg,#A855F7,#C879F7)">132</div></div></div>
+          </div>
+          <p style="margin:16px 0 0;font-size:13px;color:var(--muted)">Каждое 6-е напоминание превращается в подтверждённый визит без вашего участия.</p>
+        </div>
+      </div>
+
+      <div class="card log-card">
+        <div class="lh">
+          <h3 class="section-title" style="margin:0"><svg aria-hidden="true"><use href="#i-send"/></svg>Лог отправок</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <span class="badge b-ok"><span class="dot"></span>Доставлено</span>
+            <span class="badge b-wait"><span class="dot"></span>Прочитано</span>
+            <span class="badge b-err"><span class="dot"></span>Ошибка</span>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="log">
+            <thead>
+              <tr><th>Дата и время</th><th>Клиент</th><th>Канал</th><th>Статус</th><th>Визит</th></tr>
+            </thead>
+            <tbody id="log-body"><!-- генерируется JS --></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- нижний таб-бар (мобайл) -->
+  <nav class="tabbar" aria-label="Навигация">
+    <div class="tabbar-in">
+      <button class="tab active" data-go="calendar"><span class="tab-ic"><svg aria-hidden="true"><use href="#i-cal"/></svg></span>Расписание</button>
+      <button class="tab" data-go="client"><span class="tab-ic"><svg aria-hidden="true"><use href="#i-user"/></svg></span>Клиент</button>
+      <button class="tab" data-go="cascade"><span class="tab-ic"><svg aria-hidden="true"><use href="#i-bell"/></svg></span>Каскад</button>
+      <button class="tab" data-go="analytics"><span class="tab-ic"><svg aria-hidden="true"><use href="#i-chart"/></svg></span>Аналитика</button>
+    </div>
+  </nav>
+</div><!-- /app-shell -->
+
+</div><!-- /app -->
+
+<script>
+"use strict";
+
+/* ===================== Навигация между экранами ===================== */
+var SCREENS = {
+  calendar:  "scr-calendar",
+  client:    "scr-client",
+  cascade:   "scr-cascade",
+  analytics: "scr-analytics"
+};
+
+/**
+ * Переключить активный экран кабинета и подсветить пункты навигации.
+ * @param {string} key - ключ экрана (calendar|client|cascade|analytics|logout)
+ */
+function go(key){
+  if(key === "logout"){ logout(); return; }
+  var id = SCREENS[key];
+  if(!id) return;
+  var sections = document.querySelectorAll("#app-shell .screen");
+  for(var i=0;i<sections.length;i++) sections[i].classList.remove("active");
+  document.getElementById(id).classList.add("active");
+
+  // подсветка верхней навигации и таб-бара
+  var navs = document.querySelectorAll(".navlink[data-go], .tab[data-go]");
+  for(var j=0;j<navs.length;j++){
+    var el = navs[j];
+    if(el.getAttribute("data-go") === "logout") continue;
+    el.classList.toggle("active", el.getAttribute("data-go") === key);
+  }
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+// делегирование кликов по навигации
+document.addEventListener("click", function(e){
+  var t = e.target.closest("[data-go]");
+  if(t){ go(t.getAttribute("data-go")); }
+});
+
+/* ===================== Вход / выход ===================== */
+/**
+ * Обработать форму входа: спрятать экран входа, показать кабинет.
+ * @param {Event} e
+ */
+function login(e){
+  e.preventDefault();
+  document.getElementById("scr-login").classList.remove("active");
+  document.getElementById("app-shell").style.display = "block";
+  go("calendar");
+}
+/** Выйти из кабинета и вернуться на экран входа. */
+function logout(){
+  document.getElementById("app-shell").style.display = "none";
+  document.getElementById("scr-login").classList.add("active");
+  window.scrollTo({top:0});
+}
+/**
+ * Показать/скрыть пароль в поле входа.
+ * @param {HTMLButtonElement} btn
+ */
+function togglePw(btn){
+  var inp = document.getElementById("pass");
+  var show = inp.type === "password";
+  inp.type = show ? "text" : "password";
+  btn.setAttribute("aria-pressed", show ? "true" : "false");
+  btn.setAttribute("aria-label", show ? "Скрыть пароль" : "Показать пароль");
+  btn.querySelector("use").setAttribute("href", show ? "#i-eye-off" : "#i-eye");
+}
+
+/* ===================== Данные расписания ===================== */
+var DAYS = [
+  {d:"Пн",n:16},{d:"Вт",n:17},{d:"Ср",n:18,today:true},{d:"Чт",n:19},
+  {d:"Пт",n:20},{d:"Сб",n:21},{d:"Вс",n:22}
+];
+var HOURS = ["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00","17:00","18:00","19:00"];
+
+// визиты: day = индекс дня (0..6), h = индекс часа, span = слотов по высоте
+var VISITS = [
+  {day:0,h:1,span:2,name:"Ольга Кравцова",svc:"Окрашивание",time:"10:00",color:"s-coral",status:"Подтверждён",when:"16 июня, понедельник · 10:00–12:00",service:"Окрашивание в один тон + уход",initials:"ОК"},
+  {day:0,h:5,span:1,name:"Дарья Лис",svc:"Маникюр",time:"14:00",color:"s-plum",status:"Подтверждён",when:"16 июня, понедельник · 14:00–15:00",service:"Маникюр + покрытие гель-лак",initials:"ДЛ"},
+  {day:1,h:2,span:1,name:"Игорь Седов",svc:"Стрижка",time:"11:00",color:"s-mint",status:"Ожидает",when:"17 июня, вторник · 11:00–12:00",service:"Мужская стрижка + борода",initials:"ИС"},
+  {day:1,h:7,span:2,name:"Марина Зуева",svc:"Окрашивание",time:"16:00",color:"s-coral",status:"Подтверждён",when:"17 июня, вторник · 16:00–18:00",service:"Сложное окрашивание балаяж",initials:"МЗ"},
+  {day:2,h:0,span:1,name:"Светлана Рой",svc:"Укладка",time:"09:00",color:"s-yellow",status:"Подтверждён",when:"18 июня, среда · 09:00–10:00",service:"Укладка + уход",initials:"СР"},
+  {day:2,h:6,span:3,name:"Анна Петрова",svc:"Окрашивание",time:"15:00",color:"s-coral",status:"Подтверждён",when:"18 июня, среда · 15:00–17:30",service:"Окрашивание + уход",initials:"АП",primary:true},
+  {day:3,h:3,span:1,name:"Вера Гущина",svc:"Маникюр",time:"12:00",color:"s-plum",status:"Подтверждён",when:"19 июня, четверг · 12:00–13:00",service:"Маникюр аппаратный",initials:"ВГ"},
+  {day:4,h:4,span:2,name:"Ника Орлова",svc:"Стрижка",time:"13:00",color:"s-mint",status:"Ожидает",when:"20 июня, пятница · 13:00–15:00",service:"Женская стрижка + укладка",initials:"НО"},
+  {day:5,h:1,span:2,name:"Полина Ким",svc:"Окрашивание",time:"10:00",color:"s-coral",status:"Подтверждён",when:"21 июня, суббота · 10:00–12:00",service:"Тонирование + ботокс волос",initials:"ПК"},
+  {day:5,h:6,span:1,name:"Ева Соловьёва",svc:"Уход",time:"15:00",color:"s-yellow",status:"Подтверждён",when:"21 июня, суббота · 15:00–16:00",service:"Уходовая программа для волос",initials:"ЕС"},
+  {day:6,h:3,span:2,name:"Лидия Чайка",svc:"Маникюр",time:"12:00",color:"s-plum",status:"Ожидает",when:"22 июня, воскресенье · 12:00–14:00",service:"Маникюр + дизайн ногтей",initials:"ЛЧ"}
+];
+
+/** Построить недельную сетку (десктоп) и список по дням (мобайл). */
+function buildCalendar(){
+  var grid = document.getElementById("cal-grid");
+  var html = "";
+  // строка заголовка
+  html += '<div class="cal-head corner"></div>';
+  for(var d=0; d<DAYS.length; d++){
+    var c = DAYS[d];
+    html += '<div class="cal-head cell '+(c.today?"today":"")+'"><div class="d">'+c.d+'</div><div class="n">'+c.n+'</div></div>';
+  }
+  // строки часов
+  for(var h=0; h<HOURS.length; h++){
+    html += '<div class="cell col-time" style="border-right:2px solid var(--line)">'+HOURS[h]+'</div>';
+    for(var dd=0; dd<DAYS.length; dd++){
+      var v = findVisit(dd,h);
+      var covered = isCovered(dd,h);
+      if(v){
+        html += '<div class="cell" style="grid-row:span '+v.span+'"><div class="slot-wrap">'+slotHtml(v)+'</div></div>';
+      } else if(covered){
+        // ячейка занята span'ом сверху — пропускаем (grid-row span сам растягивает)
+        html += '';
+      } else {
+        html += '<div class="cell"><button class="empty-slot" aria-label="Свободный слот '+DAYS[dd].d+' '+HOURS[h]+', добавить визит" onclick="newVisit()"><svg aria-hidden=\"true\"><use href=\"#i-plus\"/></svg></button></div>';
+      }
+    }
+  }
+  grid.innerHTML = html;
+
+  // мобильный список
+  var mob = document.getElementById("cal-mobile");
+  var mhtml = "";
+  for(var di=0; di<DAYS.length; di++){
+    var dayVisits = VISITS.filter(function(x){return x.day===di;})
+                          .sort(function(a,b){return a.h-b.h;});
+    if(!dayVisits.length) continue;
+    mhtml += '<div class="day-group"><h3><span class="dnum">'+DAYS[di].n+'</span>'+fullDay(DAYS[di].d)+', '+DAYS[di].n+' июня</h3>';
+    for(var k=0;k<dayVisits.length;k++){
+      var mv = dayVisits[k];
+      mhtml += '<div class="mslot" role="button" tabindex="0" onclick="openClient('+VISITS.indexOf(mv)+')">'
+            + '<div class="tcol"><div class="tt">'+mv.time+'</div></div>'
+            + '<div class="bar" style="background:'+barColor(mv.color)+'"></div>'
+            + '<div class="info"><div class="nm">'+mv.name+'</div><div class="sv">'+mv.service+'</div></div>'
+            + '</div>';
+    }
+    mhtml += '</div>';
+  }
+  mob.innerHTML = mhtml;
+}
+
+/** HTML одного слота-визита. */
+function slotHtml(v){
+  var idx = VISITS.indexOf(v);
+  return '<button class="slot '+v.color+'" onclick="openClient('+idx+')" aria-label="Визит: '+v.name+', '+v.service+', '+v.time+'. Открыть карточку клиента">'
+    + '<span class="pin"></span>'
+    + '<span class="t">'+v.time+'</span>'
+    + '<span class="nm">'+v.name+'</span>'
+    + '<span class="sv">'+v.svc+'</span>'
+    + '</button>';
+}
+function findVisit(day,h){
+  for(var i=0;i<VISITS.length;i++){ if(VISITS[i].day===day && VISITS[i].h===h) return VISITS[i]; }
+  return null;
+}
+function isCovered(day,h){
+  for(var i=0;i<VISITS.length;i++){
+    var v=VISITS[i];
+    if(v.day===day && h>v.h && h<v.h+v.span) return true;
+  }
+  return false;
+}
+function barColor(c){
+  return {"s-coral":"#FF6B6B","s-mint":"#2DD4BF","s-plum":"#A855F7","s-yellow":"#FF9F45"}[c]||"#FF6B6B";
+}
+function fullDay(d){
+  return {"Пн":"Понедельник","Вт":"Вторник","Ср":"Среда","Чт":"Четверг","Пт":"Пятница","Сб":"Суббота","Вс":"Воскресенье"}[d];
+}
+
+/* ===================== Открытие карточки клиента ===================== */
+/**
+ * Заполнить и показать карточку клиента по индексу визита.
+ * @param {number} idx
+ */
+function openClient(idx){
+  var v = VISITS[idx];
+  if(v){
+    document.getElementById("cl-name").textContent = v.name;
+    document.getElementById("cl-initials").textContent = v.initials;
+    document.getElementById("cl-when").textContent = v.when;
+    document.getElementById("cl-service").textContent = v.service;
+    var st = document.getElementById("cl-status");
+    st.className = "badge " + (v.status === "Подтверждён" ? "b-ok" : "b-wait");
+    st.innerHTML = '<span class="dot"></span>'+v.status;
+  }
+  go("client");
+}
+function newVisit(){ alert("Форма нового визита: выберите клиента, услугу и время."); }
+
+/* ===================== Drag-and-drop каскада каналов ===================== */
+/** Инициализировать перетаскивание карточек каналов (HTML5 DnD; тач-устройства — порядок меняется кнопками). */
+function initDnD(){
+  var list = document.getElementById("chan-list");
+  if(!list) return;
+  var dragEl = null;
+
+  list.addEventListener("dragstart", function(e){
+    var ch = e.target.closest(".channel");
+    if(!ch) return;
+    dragEl = ch;
+    ch.classList.add("dragging");
+    e.dataTransfer.effectAllowed = "move";
+    try{ e.dataTransfer.setData("text/plain", ch.getAttribute("data-id")); }catch(_){}
+  });
+  list.addEventListener("dragend", function(){
+    if(dragEl) dragEl.classList.remove("dragging");
+    var over = list.querySelectorAll(".drag-over");
+    for(var i=0;i<over.length;i++) over[i].classList.remove("drag-over");
+    dragEl = null;
+    renumber();
+  });
+  list.addEventListener("dragover", function(e){
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    var target = e.target.closest(".channel");
+    var cards = list.querySelectorAll(".channel");
+    for(var i=0;i<cards.length;i++) cards[i].classList.remove("drag-over");
+    if(!target || target === dragEl) return;
+    target.classList.add("drag-over");
+    var rect = target.getBoundingClientRect();
+    var after = (e.clientY - rect.top) > rect.height/2;
+    if(after){ target.parentNode.insertBefore(dragEl, target.nextSibling); }
+    else { target.parentNode.insertBefore(dragEl, target); }
+  });
+  list.addEventListener("drop", function(e){ e.preventDefault(); });
+
+  // запрещаем "хват" за тумблер/селект, чтобы не мешать drag всей карточки
+  var controls = list.querySelectorAll("select, .switch");
+  for(var c=0;c<controls.length;c++){
+    controls[c].addEventListener("mousedown", function(ev){ ev.stopPropagation(); });
+  }
+}
+/** Пересчитать номера приоритета каналов после перестановки. */
+function renumber(){
+  var cards = document.querySelectorAll("#chan-list .channel");
+  for(var i=0;i<cards.length;i++){
+    cards[i].querySelector(".chan-num").textContent = (i+1);
+  }
+}
+
+/* ===================== График аналитики ===================== */
+var WEEKS = [
+  {w:"Нед 1",came:18,miss:3},{w:"Нед 2",came:20,miss:2},{w:"Нед 3",came:16,miss:4},
+  {w:"Нед 4",came:21,miss:1},{w:"Нед 5",came:19,miss:2},{w:"Нед 6",came:22,miss:1}
+];
+/** Построить столбчатый график доходимости (CSS-высоты). */
+function buildChart(){
+  var max = 25;
+  var box = document.getElementById("bars");
+  var html = "";
+  for(var i=0;i<WEEKS.length;i++){
+    var wk = WEEKS[i];
+    var ch = Math.round(wk.came/max*150);
+    var mh = Math.round(wk.miss/max*150);
+    html += '<div class="barcol">'
+      + '<div class="barstack">'
+      + '<div class="bar miss" style="height:'+mh+'px" title="Не пришли: '+wk.miss+'"></div>'
+      + '<div class="bar came" style="height:'+ch+'px" title="Пришли: '+wk.came+'"></div>'
+      + '</div><span class="blab">'+wk.w+'</span></div>';
+  }
+  box.innerHTML = html;
+}
+
+/* ===================== Лог отправок ===================== */
+var LOG = [
+  {dt:"18 июня, 11:02",cl:"Анна Петрова",ini:"АП",av:"#FF6B6B",ch:"Email",chc:"ic-mail",chi:"i-mail",st:"ok",stt:"Доставлено",visit:"Окрашивание · 15:00"},
+  {dt:"17 июня, 15:00",cl:"Анна Петрова",ini:"АП",av:"#FF6B6B",ch:"Telegram",chc:"ic-tg",chi:"i-tg",st:"wait",stt:"Прочитано",visit:"Окрашивание · 15:00"},
+  {dt:"17 июня, 09:30",cl:"Марина Зуева",ini:"МЗ",av:"#A855F7",ch:"Telegram",chc:"ic-tg",chi:"i-tg",st:"ok",stt:"Доставлено",visit:"Балаяж · 16:00"},
+  {dt:"16 июня, 18:14",cl:"Игорь Седов",ini:"ИС",av:"#2DD4BF",ch:"SMS",chc:"ic-sms",chi:"i-sms",st:"err",stt:"Ошибка",visit:"Стрижка · 11:00"},
+  {dt:"16 июня, 12:00",cl:"Ольга Кравцова",ini:"ОК",av:"#FF9F45",ch:"Telegram",chc:"ic-tg",chi:"i-tg",st:"wait",stt:"Прочитано",visit:"Окрашивание · 10:00"},
+  {dt:"15 июня, 20:41",cl:"Дарья Лис",ini:"ДЛ",av:"#A855F7",ch:"Email",chc:"ic-mail",chi:"i-mail",st:"ok",stt:"Доставлено",visit:"Маникюр · 14:00"},
+  {dt:"15 июня, 10:05",cl:"Полина Ким",ini:"ПК",av:"#FF6B6B",ch:"Telegram",chc:"ic-tg",chi:"i-tg",st:"ok",stt:"Доставлено",visit:"Тонирование · 10:00"},
+  {dt:"14 июня, 16:22",cl:"Ника Орлова",ini:"НО",av:"#2DD4BF",ch:"SMS",chc:"ic-sms",chi:"i-sms",st:"ok",stt:"Доставлено",visit:"Стрижка · 13:00"},
+  {dt:"14 июня, 09:00",cl:"Ева Соловьёва",ini:"ЕС",av:"#FFC94D",ch:"Email",chc:"ic-mail",chi:"i-mail",st:"err",stt:"Ошибка",visit:"Уход · 15:00"},
+  {dt:"13 июня, 19:33",cl:"Лидия Чайка",ini:"ЛЧ",av:"#A855F7",ch:"Telegram",chc:"ic-tg",chi:"i-tg",st:"wait",stt:"Прочитано",visit:"Маникюр · 12:00"}
+];
+/** Построить таблицу лога отправок. */
+function buildLog(){
+  var body = document.getElementById("log-body");
+  var html = "";
+  for(var i=0;i<LOG.length;i++){
+    var r = LOG[i];
+    html += '<tr>'
+      + '<td style="color:var(--muted)">'+r.dt+'</td>'
+      + '<td><span class="cell-client"><span class="mini-av" style="background:'+r.av+'">'+r.ini+'</span>'+r.cl+'</span></td>'
+      + '<td><span class="cell-chan"><span class="ci '+r.chc+'"><svg aria-hidden="true"><use href="#'+r.chi+'"/></svg></span>'+r.ch+'</span></td>'
+      + '<td><span class="badge b-'+r.st+'"><span class="dot"></span>'+r.stt+'</span></td>'
+      + '<td style="color:var(--muted)">'+r.visit+'</td>'
+      + '</tr>';
+  }
+  body.innerHTML = html;
+}
+
+/* ===================== Переключатели вида (визуальные) ===================== */
+function initToggles(){
+  // вид день/неделя
+  var vw = document.getElementById("view-week"), vd = document.getElementById("view-day");
+  if(vw && vd){
+    function setView(weekOn){
+      vw.classList.toggle("on", weekOn); vd.classList.toggle("on", !weekOn);
+      vw.setAttribute("aria-pressed", weekOn); vd.setAttribute("aria-pressed", !weekOn);
+    }
+    vw.addEventListener("click", function(){ setView(true); });
+    vd.addEventListener("click", function(){ setView(false); });
+  }
+  // переключатель недели (визуальный, две недели)
+  var labels = ["Пн 16 — Вс 22 июня","Пн 23 — Вс 29 июня","Пн 9 — Вс 15 июня"];
+  var li = 0;
+  var lab = document.getElementById("wk-label");
+  var prev = document.getElementById("wk-prev"), next = document.getElementById("wk-next");
+  if(prev && next && lab){
+    prev.addEventListener("click", function(){ li=(li+2)%3; lab.textContent=labels[li]; });
+    next.addEventListener("click", function(){ li=(li+1)%3; lab.textContent=labels[li]; });
+  }
+  // период аналитики
+  var period = document.querySelectorAll("#scr-analytics .viewtoggle button");
+  for(var i=0;i<period.length;i++){
+    period[i].addEventListener("click", function(){
+      for(var j=0;j<period.length;j++){ period[j].classList.remove("on"); period[j].setAttribute("aria-pressed","false"); }
+      this.classList.add("on"); this.setAttribute("aria-pressed","true");
+    });
+  }
+}
+
+/* ===================== Старт ===================== */
+buildCalendar();
+buildChart();
+buildLog();
+initDnD();
+initToggles();
+</script>
+</body>
+</html>

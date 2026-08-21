@@ -1,0 +1,2044 @@
+/* =====================================================================
+   Стили кабинета мастера. Полный перенос дизайн-системы concept-2
+   (источник истины — design/concept-2/index.html). Все селекторы
+   ограничены корнем .nz-app, чтобы стили кабинета не протекали в общий
+   layout и в auth-зону (вход/регистрация/сброс — отдельная задача dev-node).
+   Дизайн-токены объявлены на .nz-app и наследуются всеми потомками.
+   ===================================================================== */
+
+.nz-app {
+  --bg: #fff8f3;
+  --surface: #ffffff;
+  --shadow: 0 8px 24px -10px rgba(255, 107, 107, 0.25);
+  --shadow-lg: 0 18px 48px -16px rgba(255, 107, 107, 0.35);
+  --grad: linear-gradient(135deg, #ff6b6b 0%, #ff9f45 100%);
+  --coral: #ff6b6b;
+  --orange: #ff9f45;
+  --mint: #2dd4bf;
+  --yellow: #ffc94d;
+  --plum: #a855f7;
+  --ink: #2b2024;
+  --muted: #7a6a6f;
+  --line: #f1e3da;
+  --ok: #14b8a6;
+  --wait: #f59e0b;
+  --err: #fb4e6d;
+  --r-tile: 28px;
+  --r-btn: 16px;
+  --r-sm: 12px;
+
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  box-sizing: border-box;
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+.nz-app *,
+.nz-app *::before,
+.nz-app *::after {
+  box-sizing: border-box;
+}
+.nz-app h1,
+.nz-app h2,
+.nz-app h3,
+.nz-app h4 {
+  font-family: 'Space Grotesk', sans-serif;
+  margin: 0;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.nz-app button {
+  font-family: inherit;
+}
+.nz-app a {
+  color: inherit;
+}
+.nz-app img {
+  max-width: 100%;
+}
+
+/* фоновые «блобы» */
+.nz-app .blobs {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.nz-app .blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.5;
+}
+.nz-app .blob.b1 {
+  width: 420px;
+  height: 420px;
+  background: #ffd3b6;
+  top: -120px;
+  right: -80px;
+}
+.nz-app .blob.b2 {
+  width: 380px;
+  height: 380px;
+  background: #ffc7c7;
+  bottom: -140px;
+  left: -100px;
+}
+.nz-app .blob.b3 {
+  width: 300px;
+  height: 300px;
+  background: #c6f6ec;
+  top: 40%;
+  left: 55%;
+}
+
+/* ===================== Доступность ===================== */
+.nz-app :focus-visible {
+  outline: 3px solid var(--plum);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.nz-app .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.nz-app .skip {
+  position: absolute;
+  left: -999px;
+  top: 8px;
+  z-index: 100;
+  background: #fff;
+  padding: 10px 16px;
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+.nz-app .skip:focus {
+  left: 8px;
+}
+
+/* ===================== Кнопки ===================== */
+.nz-app .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: none;
+  border-radius: var(--r-btn);
+  padding: 13px 22px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+  min-height: 46px;
+}
+.nz-app .btn svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.nz-app .btn-primary {
+  background: var(--grad);
+  color: #fff;
+  box-shadow: var(--shadow);
+}
+.nz-app .btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+.nz-app .btn-primary:active {
+  transform: translateY(0);
+}
+.nz-app .btn-ghost {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+.nz-app .btn-ghost:hover {
+  box-shadow: inset 0 0 0 1.5px var(--coral);
+  color: var(--coral);
+}
+.nz-app .btn-soft {
+  background: #ffede4;
+  color: #c2410c;
+}
+.nz-app .btn-soft:hover {
+  background: #ffe0d2;
+}
+.nz-app .btn-danger {
+  background: #ffe4e9;
+  color: #c81e4a;
+}
+.nz-app .btn-danger:hover {
+  background: #ffd3dc;
+}
+.nz-app .btn-sm {
+  padding: 9px 14px;
+  font-size: 14px;
+  min-height: 40px;
+}
+
+/* ===================== Чипы / бейджи ===================== */
+.nz-app .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.nz-app .chip svg {
+  width: 13px;
+  height: 13px;
+}
+.nz-app .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.nz-app .badge .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.nz-app .b-ok {
+  background: rgba(20, 184, 166, 0.14);
+  color: #0f766e;
+}
+.nz-app .b-wait {
+  background: rgba(245, 158, 11, 0.16);
+  color: #b45309;
+}
+.nz-app .b-err {
+  background: rgba(251, 78, 109, 0.14);
+  color: #c81e4a;
+}
+.nz-app .b-ok .dot {
+  background: var(--ok);
+}
+.nz-app .b-wait .dot {
+  background: var(--wait);
+}
+.nz-app .b-err .dot {
+  background: var(--err);
+}
+
+/* ===================== Логотип ===================== */
+.nz-app .logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+  color: var(--ink);
+}
+.nz-app .logo-word {
+  font-family: 'Space Grotesk';
+  font-weight: 700;
+  font-size: 21px;
+  letter-spacing: -0.02em;
+}
+.nz-app .logo-mark {
+  width: 42px;
+  height: 42px;
+  flex: none;
+}
+
+/* ===================== Шапка ===================== */
+.nz-app .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(255, 248, 243, 0.82);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+.nz-app .topbar-in {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.nz-app .mainnav {
+  display: flex;
+  gap: 6px;
+  margin: 0 auto 0 14px;
+}
+.nz-app .navlink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 14.5px;
+  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: 999px;
+  transition: background 0.18s, color 0.18s;
+  min-height: 44px;
+}
+.nz-app .navlink svg {
+  width: 18px;
+  height: 18px;
+}
+.nz-app .navlink:hover {
+  color: var(--ink);
+  background: #ffede4;
+}
+.nz-app .navlink.active {
+  background: var(--grad);
+  color: #fff;
+  box-shadow: var(--shadow);
+}
+.nz-app .avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  font-family: 'Space Grotesk';
+  font-weight: 700;
+  color: #fff;
+  font-size: 15px;
+  background: linear-gradient(135deg, #a855f7, #ff6b6b);
+  box-shadow: var(--shadow);
+}
+.nz-app .who {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.nz-app .who b {
+  font-size: 14px;
+}
+.nz-app .who span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* область экранов */
+.nz-app .screens {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 28px 24px 110px;
+}
+.nz-app .screen {
+  animation: nz-fade 0.25s ease;
+}
+@keyframes nz-fade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.nz-app .page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+.nz-app .page-head h1 {
+  font-size: 30px;
+}
+.nz-app .page-head .sub {
+  color: var(--muted);
+  font-size: 14.5px;
+  margin-top: 4px;
+}
+
+/* ===================== Карточки / bento ===================== */
+.nz-app .card {
+  background: var(--surface);
+  border-radius: var(--r-tile);
+  box-shadow: var(--shadow);
+  padding: 22px;
+}
+.nz-app .bento {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.nz-app .kpi {
+  border-radius: var(--r-tile);
+  padding: 20px;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+  min-height: 128px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.nz-app .kpi .ic {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.22);
+  display: grid;
+  place-items: center;
+}
+.nz-app .kpi .ic svg {
+  width: 22px;
+  height: 22px;
+  color: #fff;
+}
+.nz-app .kpi .num {
+  font-family: 'Space Grotesk';
+  font-weight: 700;
+  font-size: 34px;
+  line-height: 1;
+}
+.nz-app .kpi .lab {
+  font-size: 13.5px;
+  font-weight: 500;
+  opacity: 0.95;
+}
+.nz-app .kpi.k1 {
+  background: linear-gradient(140deg, #ff6b6b, #ff9f45);
+}
+.nz-app .kpi.k2 {
+  background: linear-gradient(140deg, #2dd4bf, #14b8a6);
+}
+.nz-app .kpi.k3 {
+  background: linear-gradient(140deg, #fb4e6d, #a855f7);
+}
+.nz-app .kpi.k4 {
+  background: linear-gradient(140deg, #ffc94d, #ff9f45);
+}
+.nz-app .kpi .trend {
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 3px 9px;
+  border-radius: 999px;
+  align-self: flex-start;
+}
+
+/* ===================== Авторизация (вход / сброс пароля) ===================== */
+.nz-app .login-wrap {
+  display: grid;
+  min-height: 100vh;
+  grid-template-columns: 1fr 1fr;
+}
+.nz-app .login-art {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 48px;
+  color: #fff;
+  background: linear-gradient(150deg, #ff6b6b 0%, #ff9f45 60%, #ffc94d 120%);
+}
+.nz-app .login-art .a-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(40px);
+  opacity: 0.5;
+}
+.nz-app .login-art .ab1 {
+  width: 280px;
+  height: 280px;
+  background: #fff;
+  opacity: 0.18;
+  top: -60px;
+  left: -40px;
+}
+.nz-app .login-art .ab2 {
+  width: 240px;
+  height: 240px;
+  background: #a855f7;
+  opacity: 0.35;
+  bottom: 30px;
+  right: -40px;
+}
+.nz-app .logo-white .logo-word {
+  color: #fff;
+}
+.nz-app .art-quote {
+  position: relative;
+  z-index: 2;
+  font-family: 'Space Grotesk';
+  font-weight: 600;
+  font-size: 34px;
+  line-height: 1.2;
+  max-width: 440px;
+}
+.nz-app .art-list {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: auto;
+}
+.nz-app .art-list .it {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.nz-app .art-list .it span {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.22);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.nz-app .art-list .it span svg {
+  width: 18px;
+  height: 18px;
+}
+.nz-app .login-form-side {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+}
+/* Одноколоночные auth-экраны (восстановление/сброс пароля): центрируем карточку. */
+.nz-app .auth-solo {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 40px 24px;
+}
+.nz-app .login-card {
+  width: 100%;
+  max-width: 400px;
+}
+.nz-app .login-card .logo {
+  margin-bottom: 26px;
+}
+.nz-app .login-card h1 {
+  font-size: 28px;
+  margin-bottom: 6px;
+}
+.nz-app .login-card .lead {
+  color: var(--muted);
+  margin-bottom: 26px;
+  font-size: 14.5px;
+}
+
+.nz-app .field {
+  margin-bottom: 16px;
+}
+.nz-app .field label {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  margin-bottom: 7px;
+}
+.nz-app .field .input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.nz-app .field .input-wrap > svg {
+  position: absolute;
+  left: 14px;
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.nz-app .field input {
+  width: 100%;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  border-radius: var(--r-btn);
+  padding: 13px 14px 13px 42px;
+  font-size: 15px;
+  font-family: inherit;
+  color: var(--ink);
+  transition: border 0.18s, box-shadow 0.18s;
+  min-height: 48px;
+}
+.nz-app .field input::placeholder {
+  color: #bba9ae;
+}
+.nz-app .field input:focus {
+  outline: none;
+  border-color: var(--coral);
+  box-shadow: 0 0 0 4px rgba(255, 107, 107, 0.14);
+}
+.nz-app .field .pw-toggle {
+  position: absolute;
+  right: 8px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 10px;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+}
+.nz-app .field .pw-toggle:hover {
+  background: #ffede4;
+  color: var(--coral);
+}
+.nz-app .field .pw-toggle svg {
+  width: 19px;
+  height: 19px;
+}
+.nz-app .row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 6px 0 20px;
+}
+.nz-app .check {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  font-size: 14px;
+  user-select: none;
+}
+.nz-app .check input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.nz-app .check .box {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  display: grid;
+  place-items: center;
+  transition: 0.18s;
+  flex: none;
+}
+.nz-app .check .box svg {
+  width: 14px;
+  height: 14px;
+  color: #fff;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: 0.18s;
+}
+.nz-app .check input:checked + .box {
+  background: var(--grad);
+  border-color: transparent;
+}
+.nz-app .check input:checked + .box svg {
+  opacity: 1;
+  transform: scale(1);
+}
+.nz-app .check input:focus-visible + .box {
+  outline: 3px solid var(--plum);
+  outline-offset: 2px;
+}
+.nz-app .link {
+  color: var(--coral);
+  font-weight: 600;
+  text-decoration: none;
+  font-size: 14px;
+}
+.nz-app .link:hover {
+  text-decoration: underline;
+}
+/* Ссылка-кнопка: семантическая <button> с видом ссылки (навигация без href). */
+.nz-app .link-btn {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: inherit;
+}
+.nz-app .link-btn svg {
+  width: 15px;
+  height: 15px;
+}
+.nz-app .auth-full {
+  width: 100%;
+}
+.nz-app .login-card .btn-primary {
+  margin-bottom: 18px;
+}
+.nz-app .login-foot {
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+.nz-app .auth-error {
+  margin: -6px 0 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--err);
+}
+
+/* ===================== Календарь ===================== */
+.nz-app .cal-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.nz-app .weeknav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  border-radius: 999px;
+  padding: 5px;
+  box-shadow: var(--shadow);
+}
+.nz-app .weeknav button {
+  width: 40px;
+  height: 40px;
+  border: none;
+  background: transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  transition: background 0.18s;
+}
+.nz-app .weeknav button svg {
+  width: 20px;
+  height: 20px;
+}
+.nz-app .weeknav button:hover {
+  background: #ffede4;
+  color: var(--coral);
+}
+.nz-app .weeknav .wk {
+  font-weight: 600;
+  font-size: 14.5px;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+.nz-app .viewtoggle {
+  display: flex;
+  background: #fff;
+  border-radius: 999px;
+  padding: 5px;
+  box-shadow: var(--shadow);
+}
+.nz-app .viewtoggle button {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--muted);
+  min-height: 40px;
+}
+.nz-app .viewtoggle button.on {
+  background: var(--grad);
+  color: #fff;
+}
+.nz-app .cal-toolbar .spacer {
+  flex: 1;
+}
+
+.nz-app .legend {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.nz-app .legend .li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.nz-app .legend .sw {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+}
+
+.nz-app .calendar {
+  background: #fff;
+  border-radius: var(--r-tile);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.nz-app .cal-scroll {
+  overflow-x: auto;
+}
+.nz-app .cal-grid {
+  display: grid;
+  grid-template-columns: 64px repeat(7, minmax(140px, 1fr));
+  min-width: 760px;
+}
+.nz-app .cal-grid .cell {
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  min-height: 72px;
+  padding: 6px;
+}
+.nz-app .cal-head {
+  position: sticky;
+  top: 0;
+  background: #fff;
+  z-index: 2;
+}
+.nz-app .cal-head .cell {
+  min-height: auto;
+  padding: 14px 8px;
+  text-align: center;
+  border-bottom: 2px solid var(--line);
+  font-weight: 600;
+}
+.nz-app .cal-head .cell .d {
+  font-size: 12px;
+  color: var(--muted);
+}
+.nz-app .cal-head .cell .n {
+  font-family: 'Space Grotesk';
+  font-size: 18px;
+}
+.nz-app .cal-head .cell.today {
+  color: var(--coral);
+}
+.nz-app .cal-head .cell.today .n {
+  background: var(--grad);
+  color: #fff;
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+}
+.nz-app .col-time {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: right;
+  padding: 6px 8px;
+  border-right: 2px solid var(--line);
+  min-height: 72px;
+}
+.nz-app .corner {
+  border-right: 2px solid var(--line);
+  border-bottom: 2px solid var(--line);
+}
+
+.nz-app .slot {
+  border: none;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 13px;
+  padding: 8px 9px;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: transform 0.15s, box-shadow 0.15s;
+  height: 100%;
+  min-height: 58px;
+}
+.nz-app .slot:hover {
+  transform: translateY(-2px) scale(1.015);
+  box-shadow: var(--shadow-lg);
+}
+.nz-app .slot .t {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.92;
+}
+.nz-app .slot .nm {
+  font-size: 13.5px;
+  font-weight: 700;
+  font-family: 'Space Grotesk';
+  line-height: 1.05;
+}
+.nz-app .slot .sv {
+  font-size: 11.5px;
+  opacity: 0.95;
+  font-weight: 500;
+}
+.nz-app .slot.s-coral {
+  background: linear-gradient(135deg, #ff6b6b, #ff8a5b);
+}
+.nz-app .slot.s-mint {
+  background: linear-gradient(135deg, #2dd4bf, #14b8a6);
+}
+.nz-app .slot.s-plum {
+  background: linear-gradient(135deg, #a855f7, #c879f7);
+}
+.nz-app .slot.s-yellow {
+  background: linear-gradient(135deg, #ffb84d, #ff9f45);
+}
+.nz-app .slot-wrap {
+  position: relative;
+  height: 100%;
+}
+.nz-app .slot .pin {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+}
+.nz-app .empty-slot {
+  width: 100%;
+  height: 100%;
+  min-height: 58px;
+  border: 1.5px dashed var(--line);
+  background: transparent;
+  border-radius: 13px;
+  cursor: pointer;
+  color: #c9b6bc;
+  display: grid;
+  place-items: center;
+  transition: 0.18s;
+}
+.nz-app .empty-slot:hover {
+  border-color: var(--coral);
+  color: var(--coral);
+  background: #fff4ee;
+}
+.nz-app .empty-slot svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* мобильный список календаря */
+.nz-app .cal-mobile {
+  display: none;
+}
+.nz-app .day-group {
+  margin-bottom: 18px;
+}
+.nz-app .day-group h3 {
+  font-size: 16px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.nz-app .day-group h3 .dnum {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: #ffede4;
+  color: var(--coral);
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+}
+.nz-app .mslot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fff;
+  border-radius: 18px;
+  padding: 13px;
+  box-shadow: var(--shadow);
+  margin-bottom: 9px;
+  cursor: pointer;
+  border: none;
+  width: 100%;
+  text-align: left;
+  transition: transform 0.15s;
+}
+.nz-app .mslot:hover {
+  transform: translateX(3px);
+}
+.nz-app .mslot .tcol {
+  width: 54px;
+  flex: none;
+  text-align: center;
+}
+.nz-app .mslot .tcol .tt {
+  font-family: 'Space Grotesk';
+  font-weight: 700;
+  font-size: 15px;
+}
+.nz-app .mslot .bar {
+  width: 5px;
+  align-self: stretch;
+  border-radius: 999px;
+}
+.nz-app .mslot .info .nm {
+  font-weight: 700;
+  font-size: 15px;
+}
+.nz-app .mslot .info .sv {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ===================== Карточка клиента ===================== */
+.nz-app .client-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.nz-app .visit-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+.nz-app .client-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-family: 'Space Grotesk';
+  font-weight: 700;
+  font-size: 24px;
+  background: linear-gradient(135deg, #ff6b6b, #ff9f45);
+  box-shadow: var(--shadow);
+}
+.nz-app .visit-head .meta h2 {
+  font-size: 24px;
+}
+.nz-app .visit-head .meta .when {
+  color: var(--muted);
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+.nz-app .visit-head .meta .when svg {
+  width: 15px;
+  height: 15px;
+}
+.nz-app .visit-head .actions {
+  margin-left: auto;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.nz-app .detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+.nz-app .detail {
+  background: #fff8f3;
+  border-radius: var(--r-sm);
+  padding: 13px 15px;
+}
+.nz-app .detail .k {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 4px;
+}
+.nz-app .detail .k svg {
+  width: 14px;
+  height: 14px;
+}
+.nz-app .detail .v {
+  font-size: 15px;
+  font-weight: 600;
+}
+.nz-app .detail.full {
+  grid-column: 1 / -1;
+}
+
+.nz-app .section-title {
+  font-size: 17px;
+  margin: 22px 0 13px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.nz-app .section-title svg {
+  width: 19px;
+  height: 19px;
+  color: var(--coral);
+}
+
+.nz-app .remind-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+.nz-app .remind-row:last-child {
+  border-bottom: none;
+}
+.nz-app .remind-ic {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: #fff;
+}
+.nz-app .remind-ic svg {
+  width: 20px;
+  height: 20px;
+}
+.nz-app .ic-tg {
+  background: linear-gradient(135deg, #2aabee, #229ed9);
+}
+.nz-app .ic-mail {
+  background: linear-gradient(135deg, #ff9f45, #ff6b6b);
+}
+.nz-app .ic-sms {
+  background: linear-gradient(135deg, #a855f7, #c879f7);
+}
+.nz-app .remind-row .rinfo {
+  flex: 1;
+}
+.nz-app .remind-row .rinfo b {
+  font-size: 14.5px;
+}
+.nz-app .remind-row .rinfo span {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.nz-app .history .hitem {
+  border-bottom: 1px solid var(--line);
+}
+.nz-app .history .hitem:last-child {
+  border-bottom: none;
+}
+.nz-app .history .hrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+}
+.nz-app .history .hact {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+  flex: none;
+}
+.nz-app .history .hdot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex: none;
+}
+.nz-app .history .hrow .ht {
+  font-size: 13px;
+  color: var(--muted);
+  width: 96px;
+  flex: none;
+}
+.nz-app .history .hrow .hs {
+  font-size: 14px;
+  font-weight: 600;
+}
+.nz-app .history .hrow .hp {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ===================== Каскад ===================== */
+.nz-app .cascade-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.nz-app .explain {
+  background: linear-gradient(135deg, #fff1e8, #ffe9f0);
+  border-radius: var(--r-tile);
+  padding: 18px 20px;
+  margin-bottom: 20px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.nz-app .explain .ei {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: var(--grad);
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: #fff;
+}
+.nz-app .explain .ei svg {
+  width: 22px;
+  height: 22px;
+}
+.nz-app .explain p {
+  margin: 0;
+  font-size: 14px;
+  color: #7a4a3a;
+}
+.nz-app .explain b {
+  color: #c2410c;
+}
+
+.nz-app .chan-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.nz-app .channel {
+  background: #fff;
+  border-radius: var(--r-tile);
+  box-shadow: var(--shadow);
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transition: box-shadow 0.18s, transform 0.12s;
+  position: relative;
+}
+.nz-app .channel.dragging {
+  opacity: 0.5;
+  box-shadow: var(--shadow-lg);
+}
+.nz-app .channel.drag-over {
+  transform: scale(1.01);
+  box-shadow: 0 0 0 2px var(--coral), var(--shadow-lg);
+}
+.nz-app .channel.disabled {
+  opacity: 0.62;
+}
+.nz-app .grip {
+  cursor: grab;
+  color: #c9b6bc;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  border-radius: 9px;
+  flex: none;
+  touch-action: none;
+  border: none;
+  background: transparent;
+}
+.nz-app .grip:hover {
+  background: #ffede4;
+  color: var(--coral);
+}
+.nz-app .grip:active {
+  cursor: grabbing;
+}
+.nz-app .grip svg {
+  width: 20px;
+  height: 20px;
+}
+.nz-app .chan-num {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: #ffede4;
+  color: var(--coral);
+  font-family: 'Space Grotesk';
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-size: 15px;
+}
+.nz-app .chan-ic {
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: #fff;
+}
+.nz-app .chan-ic svg {
+  width: 24px;
+  height: 24px;
+}
+.nz-app .chan-body {
+  flex: 1;
+  min-width: 0;
+}
+.nz-app .chan-body .cn {
+  font-family: 'Space Grotesk';
+  font-weight: 600;
+  font-size: 16px;
+}
+.nz-app .chan-body .cd {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.nz-app .chan-body select {
+  margin-top: 7px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-family: inherit;
+  font-size: 13px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  max-width: 100%;
+  min-width: 0;
+  width: 100%;
+}
+.nz-app .chan-body select:focus {
+  outline: none;
+  border-color: var(--coral);
+  box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.14);
+}
+
+/* тумблер */
+.nz-app .switch {
+  position: relative;
+  display: inline-block;
+  width: 50px;
+  height: 28px;
+  flex: none;
+}
+.nz-app .switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.nz-app .switch .track {
+  position: absolute;
+  inset: 0;
+  background: #e7d7cf;
+  border-radius: 999px;
+  transition: 0.22s;
+  cursor: pointer;
+}
+.nz-app .switch .track::before {
+  content: '';
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  top: 3px;
+  left: 3px;
+  transition: 0.22s;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+}
+.nz-app .switch input:checked + .track {
+  background: var(--grad);
+}
+.nz-app .switch input:checked + .track::before {
+  transform: translateX(22px);
+}
+.nz-app .switch input:focus-visible + .track {
+  outline: 3px solid var(--plum);
+  outline-offset: 2px;
+}
+
+.nz-app .preview-msg {
+  background: linear-gradient(135deg, #eafbf7, #e8f4ff);
+  border-radius: 18px;
+  padding: 16px;
+  margin-top: 14px;
+  position: relative;
+}
+.nz-app .preview-msg .pm-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+  margin-bottom: 9px;
+}
+.nz-app .preview-msg .pm-head .chan-ic {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+}
+.nz-app .preview-msg .pm-head .chan-ic svg {
+  width: 15px;
+  height: 15px;
+}
+.nz-app .bubble {
+  background: #fff;
+  border-radius: 6px 16px 16px 16px;
+  padding: 13px 15px;
+  font-size: 14px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  line-height: 1.55;
+}
+.nz-app .bubble .time {
+  display: block;
+  text-align: right;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+
+.nz-app .fallback {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 16px;
+  background: #fff8f3;
+  border-radius: 18px;
+  margin-top: 14px;
+}
+.nz-app .fallback .fi {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #a855f7, #fb4e6d);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  flex: none;
+}
+.nz-app .fallback .fi svg {
+  width: 20px;
+  height: 20px;
+}
+.nz-app .fallback .fb-body {
+  flex: 1;
+}
+.nz-app .fallback .fb-body .fh {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.nz-app .fallback .fb-body b {
+  font-size: 14.5px;
+}
+.nz-app .fallback .fb-body p {
+  margin: 3px 0 9px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.nz-app .fallback .fb-body select {
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-family: inherit;
+  font-size: 13px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+  max-width: 100%;
+}
+.nz-app .fallback .fb-body select:focus {
+  outline: none;
+  border-color: var(--coral);
+  box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.14);
+}
+
+/* ===================== Аналитика ===================== */
+.nz-app .an-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+  align-items: start;
+}
+.nz-app .chart-card h3 {
+  font-size: 17px;
+  margin-bottom: 4px;
+}
+.nz-app .chart-card .csub {
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+/* Пустые состояния и состояния загрузки/ошибки аналитики. */
+.nz-app .an-state {
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+  padding: 28px 12px;
+}
+.nz-app .chart-card .an-state {
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.nz-app .an-error {
+  color: #fb4e6d;
+}
+.nz-app .bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  height: 200px;
+  padding-top: 10px;
+}
+.nz-app .barcol {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  justify-content: flex-end;
+}
+.nz-app .barstack {
+  width: 100%;
+  max-width: 46px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 3px;
+  height: 100%;
+}
+.nz-app .bar {
+  border-radius: 7px 7px 4px 4px;
+  transition: height 0.4s ease;
+  position: relative;
+}
+.nz-app .bar.came {
+  background: linear-gradient(180deg, #2dd4bf, #14b8a6);
+}
+.nz-app .bar.miss {
+  background: linear-gradient(180deg, #ffb1bf, #fb4e6d);
+  border-radius: 4px 4px 7px 7px;
+}
+.nz-app .barcol .blab {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.nz-app .chart-legend {
+  display: flex;
+  gap: 18px;
+  margin-top: 16px;
+  font-size: 13px;
+}
+.nz-app .chart-legend .cl {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+}
+.nz-app .chart-legend .sw {
+  width: 13px;
+  height: 13px;
+  border-radius: 4px;
+}
+
+.nz-app .funnel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.nz-app .fn-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.nz-app .fn-row .fn-lab {
+  width: 118px;
+  flex: none;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.nz-app .fn-bar {
+  flex: 1;
+  height: 34px;
+  border-radius: 10px;
+  background: #fff1ea;
+  overflow: hidden;
+  position: relative;
+}
+.nz-app .fn-fill {
+  height: 100%;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  padding-left: 12px;
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  font-family: 'Space Grotesk';
+}
+
+.nz-app .log-card {
+  margin-top: 16px;
+  overflow: hidden;
+}
+.nz-app .log-card .lh {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.nz-app .table-scroll {
+  overflow-x: auto;
+}
+.nz-app table.log {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 660px;
+}
+.nz-app table.log th {
+  text-align: left;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 0 14px 12px;
+  border-bottom: 2px solid var(--line);
+}
+.nz-app table.log td {
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  vertical-align: middle;
+}
+.nz-app table.log tr:last-child td {
+  border-bottom: none;
+}
+.nz-app table.log tr:hover td {
+  background: #fff8f3;
+}
+.nz-app .cell-chan {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 600;
+}
+.nz-app .cell-chan .ci {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  flex: none;
+}
+.nz-app .cell-chan .ci svg {
+  width: 15px;
+  height: 15px;
+}
+.nz-app .cell-client {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+.nz-app .mini-av {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 13px;
+  font-family: 'Space Grotesk';
+  font-weight: 700;
+  flex: none;
+}
+
+/* ===================== Нижний таб-бар (мобайл) ===================== */
+.nz-app .tabbar {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--line);
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+}
+.nz-app .tabbar-in {
+  display: flex;
+  justify-content: space-around;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.nz-app .tab {
+  flex: 1;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 7px 4px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  min-height: 54px;
+}
+.nz-app .tab svg {
+  width: 23px;
+  height: 23px;
+}
+.nz-app .tab.active {
+  color: var(--coral);
+}
+.nz-app .tab.active .tab-ic {
+  background: var(--grad);
+  color: #fff;
+}
+.nz-app .tab-ic {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  transition: 0.18s;
+}
+
+/* ===================== Адаптив ===================== */
+@media (max-width: 1100px) {
+  .nz-app .client-grid,
+  .nz-app .cascade-grid,
+  .nz-app .an-grid {
+    grid-template-columns: 1fr;
+  }
+  .nz-app .client-grid > *,
+  .nz-app .cascade-grid > *,
+  .nz-app .an-grid > * {
+    min-width: 0;
+  }
+}
+@media (max-width: 860px) {
+  .nz-app .bento {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .nz-app .login-wrap {
+    grid-template-columns: 1fr;
+  }
+  .nz-app .login-art {
+    display: none;
+  }
+  .nz-app .mainnav {
+    display: none;
+  }
+  .nz-app .tabbar {
+    display: block;
+  }
+  .nz-app .topbar-in {
+    padding: 12px 16px;
+  }
+  .nz-app .who {
+    display: none;
+  }
+  .nz-app .screens {
+    padding: 20px 16px 96px;
+  }
+  .nz-app .cal-grid {
+    display: none;
+  }
+  .nz-app .cal-mobile {
+    display: block;
+  }
+  .nz-app .legend {
+    display: none;
+  }
+  .nz-app .page-head h1 {
+    font-size: 25px;
+  }
+}
+@media (max-width: 560px) {
+  .nz-app .detail-grid {
+    grid-template-columns: 1fr;
+  }
+  .nz-app .visit-head .actions {
+    margin-left: 0;
+    width: 100%;
+  }
+  .nz-app .visit-head .actions .btn {
+    flex: 1;
+  }
+  .nz-app .bars {
+    gap: 9px;
+  }
+  .nz-app .page-head .btn {
+    flex: 1;
+  }
+  .nz-app .cal-toolbar {
+    gap: 10px;
+  }
+}
+@media (min-width: 1600px) {
+  .nz-app .screens,
+  .nz-app .topbar-in {
+    max-width: 1480px;
+  }
+  .nz-app .page-head h1 {
+    font-size: 34px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nz-app * {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+@media (max-width: 420px) {
+  .nz-app .channel {
+    padding: 10px 12px;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+  .nz-app .chan-num {
+    display: none;
+  }
+  .nz-app .grip {
+    display: none;
+  }
+  .nz-app .chan-body select {
+    font-size: 12px;
+    padding: 5px 8px;
+  }
+  .nz-app .fallback {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .nz-app .fallback .fi {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+/* ── Интеграция кабинета: select в полях, кнопки профиля, модалки, формы ── */
+
+/* select внутри .field .input-wrap — выглядит как input (с местом под иконку). */
+.nz-app .field .input-wrap select {
+  width: 100%;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  border-radius: var(--r-btn);
+  padding: 13px 14px 13px 42px;
+  font-size: 15px;
+  font-family: inherit;
+  color: var(--ink);
+  min-height: 48px;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  transition: border 0.18s, box-shadow 0.18s;
+}
+.nz-app .field .input-wrap select:focus {
+  outline: none;
+  border-color: var(--coral);
+  box-shadow: 0 0 0 4px rgba(255, 107, 107, 0.14);
+}
+
+/* Кнопки профиля в шапке (имя и аватар открывают настройки). */
+.nz-app .who-btn,
+.nz-app .avatar-btn {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  transition: opacity 0.15s, transform 0.15s;
+}
+.nz-app .who-btn {
+  background: transparent;
+  text-align: right;
+  padding: 0;
+  color: var(--ink);
+}
+.nz-app .who-btn:hover,
+.nz-app .avatar-btn:hover {
+  opacity: 0.85;
+}
+.nz-app .avatar-btn:active {
+  transform: scale(0.96);
+}
+
+/* Модальное окно (настройки профиля, новый визит). */
+.nz-app .nz-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(43, 32, 36, 0.42);
+  backdrop-filter: blur(2px);
+}
+.nz-app .nz-modal {
+  width: 100%;
+  max-width: 460px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border-radius: var(--r-tile);
+  box-shadow: var(--shadow-lg);
+  padding: 22px;
+}
+.nz-app .nz-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.nz-app .nz-modal-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 19px;
+  margin: 0;
+}
+.nz-app .nz-modal-head h2 svg {
+  width: 20px;
+  height: 20px;
+  color: var(--coral);
+}
+.nz-app .nz-modal-close {
+  border: 0;
+  background: var(--bg);
+  border-radius: 12px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--muted);
+  transition: background 0.15s;
+}
+.nz-app .nz-modal-close:hover {
+  background: var(--line);
+}
+.nz-app .nz-modal-close svg {
+  width: 18px;
+  height: 18px;
+}
+.nz-app .nz-modal-hint {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.nz-app .nz-modal-ok,
+.nz-app .cascade-ok {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #0f766e;
+}
+.nz-app .nz-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 11px;
+  margin-top: 18px;
+}
+
+/* Двухколоночный ряд полей формы (сжимается в одну колонку на мобайле). */
+.nz-app .nv-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+@media (max-width: 520px) {
+  .nz-app .nv-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Переключатель «из списка / новый клиент». */
+.nz-app .nv-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.nz-app .nv-tabs button {
+  flex: 1;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  border-radius: var(--r-btn);
+  padding: 10px;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--muted);
+  transition: all 0.15s;
+}
+.nz-app .nv-tabs button.on {
+  border-color: var(--coral);
+  color: var(--ink);
+  background: var(--bg);
+  font-weight: 600;
+}
+.nz-app .nv-tabs button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Контролы резерва каскада (канал + смещение). */
+.nz-app .fb-controls {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.nz-app .fb-controls select {
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  background: #fff;
+  cursor: pointer;
+}

@@ -1,0 +1,49 @@
+# «Не забыл» — самодостаточная оркестрация: db (Postgres) + backend + frontend.
+# Один `docker compose up -d` поднимает весь стек. Секреты — только через
+# env_file/environment, ничего не хардкодим.
+#
+# Примечание: если docker недоступен, используйте прямой путь через npm-скрипты
+# (см. README.md) — тогда БД берётся из внешнего хоста `db`. Этот compose
+# поднимает СОБСТВЕННЫЙ Postgres.
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dev}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev}
+      POSTGRES_DB: ${POSTGRES_DB:-ne_zabyl}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dev} -d ${POSTGRES_DB:-ne_zabyl}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    env_file: .env
+    environment:
+      # Внутри compose backend ходит в сервис db по имени хоста `db`.
+      DATABASE_URL: postgres://${POSTGRES_USER:-dev}:${POSTGRES_PASSWORD:-dev}@db:5432/${POSTGRES_DB:-ne_zabyl}
+    command: sh -c "npm run migrate && npm run start"
+    ports:
+      - "8000:8000"   # backend API, bind 0.0.0.0
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    env_file: .env
+    ports:
+      - "8001:8001"   # frontend SPA, bind 0.0.0.0
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  db_data:
